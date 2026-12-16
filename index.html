@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Money to Nonprofits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a graphics-desk audit — sober, exact, every number sourced.
+   IDEA: a state disbursement ledger read from a control-room panel.
+   PICTURE: the US map as the readout, shaded by state-specific findings, dollars, per-capita, or % of nonprofit revenue.
+   COLOUR and TYPE: steel panel, black ink, white sheets, one alarm red for the selection; Inter Tight + Inter. */
+:root{color-scheme:light;
+ --bg:#d5dbe0;--sheet:#ffffff;--ink:#0b0d0f;
+ --mute:#4a535b;--rule:#b7c0c7;--red:#e8251a;
+ --land:#eef1f3;--b1:#c3ccd3;--b2:#98a4ae;
+ --b3:#6a7784;--b4:#3d4853;--b5:#0b0d0f;
+ --hatch:#a9b3bb;--focus:#0b0d0f;--soft:#f4f6f8;
+ --flagbg:#fff5f4;--flagbd:#f1b8b4;--accent:#175cd3;--okbg:#ecfdf3;--okfg:#067647;--delbg:#fef3f2;--delfg:#b42318}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+ --bg:#16191c;--sheet:#1f2327;--ink:#eef1f3;
+ --mute:#a3adb5;--rule:#353b41;--red:#e8251a;
+ --land:#262b30;--b1:#3a4148;--b2:#56606a;
+ --b3:#7b8792;--b4:#a7b2bb;--b5:#eef1f3;
+ --hatch:#4a525a;--focus:#ffffff;--soft:#262b30;
+ --flagbg:#2c1d1e;--flagbd:#6e2b27;--accent:#60a5fa;--okbg:#0f2e1f;--okfg:#6ee7b7;--delbg:#36181a;--delfg:#fca5a5}}
+:root[data-theme=dark]{color-scheme:dark;
+ --bg:#16191c;--sheet:#1f2327;--ink:#eef1f3;
+ --mute:#a3adb5;--rule:#353b41;--red:#e8251a;
+ --land:#262b30;--b1:#3a4148;--b2:#56606a;
+ --b3:#7b8792;--b4:#a7b2bb;--b5:#eef1f3;
+ --hatch:#4a525a;--focus:#ffffff;--soft:#262b30;
+ --flagbg:#2c1d1e;--flagbd:#6e2b27;--accent:#60a5fa;--okbg:#0f2e1f;--okfg:#6ee7b7;--delbg:#36181a;--delfg:#fca5a5}
+:root[data-theme=light]{color-scheme:light;
+ --bg:#d5dbe0;--sheet:#ffffff;--ink:#0b0d0f;
+ --mute:#4a535b;--rule:#b7c0c7;--red:#e8251a;
+ --land:#eef1f3;--b1:#c3ccd3;--b2:#98a4ae;
+ --b3:#6a7784;--b4:#3d4853;--b5:#0b0d0f;
+ --hatch:#a9b3bb;--focus:#0b0d0f;--soft:#f4f6f8;
+ --flagbg:#fff5f4;--flagbd:#f1b8b4;--accent:#175cd3;--okbg:#ecfdf3;--okfg:#067647;--delbg:#fef3f2;--delfg:#b42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3.2vw,40px);max-width:28ch}
+h2{font-size:clamp(21px,2.3vw,28px)}
+h3{font-size:17.5px;line-height:1.2}
+a{color:inherit;text-underline-offset:2px}
+a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band{padding:clamp(18px,2.6vw,34px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+.toprow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.toptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lede{max-width:78ch;color:var(--mute);margin:8px 0 0;font-size:15px}
+.small{font-size:13px;color:var(--mute)}
+header.band{padding-top:clamp(14px,1.8vw,22px);padding-bottom:10px}
+
+/* Top-level website navigation bar */
+.sitenav{background:var(--sheet);border-bottom:1px solid var(--rule);padding:0 max(4vw,16px)}
+.sitenav .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;min-height:46px}
+.sitetabs{display:flex;flex-wrap:wrap;gap:2px 4px;align-items:stretch}
+.sitetabs button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:12px 12px 10px;border-bottom:3px solid transparent;font:600 13.5px/1.2 Inter,system-ui,sans-serif;color:var(--mute);cursor:pointer;white-space:nowrap}
+.sitetabs button:hover{color:var(--ink)}
+.sitetabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
+.sitetabs .tabcnt{font:700 11px/1 Inter,sans-serif;padding:2px 6px;border-radius:99px;background:var(--soft);border:1px solid var(--rule);color:var(--ink)}
+.sitetabs button[aria-current=page] .tabcnt{background:var(--red);border-color:var(--red);color:#fff}
+.sitenav .toptools{padding:5px 0}
+
+/* Two-tier sticky header */
+.bar{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--rule);padding:8px max(4vw,16px)}
+.bar .wrap{display:flex;flex-direction:column;gap:8px}
+.bar-row1{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar-row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.navgrp{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.navlbl{font:700 11px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-right:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;width:100%}
+.seg button,.btn,select{font:500 13.5px/1.15 Inter,system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.seg button{padding:5px 10px;min-height:32px;white-space:nowrap}
+.seg button[aria-pressed=true],.mbtn[aria-pressed=true],.secbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button.appbtn{border-style:dashed}
+.secbar{display:none;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 10px}
+.secbar.open{display:flex}
+.secbtn{font:500 12px/1 Inter,system-ui,sans-serif;min-height:27px;padding:0 9px;border-radius:99px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.chip.still{border-color:#b42318;color:#b42318;background:var(--delbg);font-weight:600}
+:root[data-theme=dark] .chip.still{color:#fca5a5;border-color:#f87171}
+.appwrap{display:none}
+.appwrap.open{display:block}
+.appcard{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.appcard>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 14px;width:100%;padding:15px 18px;cursor:pointer;align-items:baseline}
+.appcard>button:hover{background:var(--soft)}
+.appcard .appdet{display:none;padding:0 18px 18px 62px;border-top:1px solid var(--rule)}
+.appcard[data-open=true] .appdet{display:block}
+.appcard[data-open=true] .chev{transform:rotate(90deg)}
+@media(max-width:600px){.appcard .appdet{padding-left:14px}}
+.btn.sm{min-height:31px;padding:0 10px;font-size:12.5px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font-size:14.5px;padding-right:28px;min-height:38px}
+
+/* Wide, non-scrolling search bar */
+.searchbox{position:relative;flex:1 1 380px;min-width:min(100%,360px);max-width:600px}
+.searchbox input{width:100%;min-height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);font:14px Inter,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis}
+.searchbox input:focus{border-color:var(--ink)}
+.sdrop{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:100%;z-index:30;background:var(--sheet);border:1px solid var(--ink);border-radius:8px;box-shadow:0 12px 28px rgba(0,0,0,.22);max-height:380px;overflow-y:auto;display:none}
+.sdrop.open{display:block}
+.sdrop button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13px}
+.sdrop button:hover,.sdrop button:focus-visible{background:var(--soft)}
+.sdrop .snm{font-weight:600;display:block}.sdrop .smeta{color:var(--mute);font-size:12px}.sdrop .samt{font-weight:700;white-space:nowrap}
+.state-picker{display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+/* Review button gating: visible in artifact (--review-button) or when enabled via ?review=1 / Ctrl+Shift+E */
+#reviewToggleBtn{display:none}
+:root[data-review-btn="1"] #reviewToggleBtn,:root[data-review-active="1"] #reviewToggleBtn{display:inline-flex;align-items:center;gap:6px}
+#reviewToggleBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rv-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font:700 11px/1 Inter,sans-serif}
+
+/* Readout & Map controls */
+.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 0 14px;background:var(--rule);border-radius:10px;overflow:hidden}
+.readout>div{background:var(--sheet);padding:12px 15px}
+.readout b{display:block;font:700 clamp(20px,2.4vw,27px)/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout span{font-size:12.5px;color:var(--mute);display:block;margin-top:2px}
+.dedup-btn{margin-top:6px;padding:3px 8px;font:600 11.5px Inter,system-ui,sans-serif;border-radius:4px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);cursor:pointer}
+.dedup-btn:hover{border-color:var(--ink)}
+@media(max-width:700px){.readout{grid-template-columns:minmax(0,1fr)}}
+.mapmodes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.modehelp{font-size:12.5px;color:var(--mute);margin:0 0 10px;line-height:1.4}
+.mbtn{font:500 13px/1 Inter,system-ui,sans-serif;min-height:31px;padding:0 11px;border-radius:6px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1.03fr);gap:clamp(16px,2.2vw,28px);align-items:start}
+.mapbox{position:relative;background:var(--sheet);border-radius:10px;padding:10px}
+.mapbox svg{display:block;width:100%;height:auto}
+.st{stroke:var(--sheet);stroke-width:.8;cursor:pointer;transition:opacity .15s}
+.st:hover{opacity:.82}
+.st.sel{stroke:var(--red);stroke-width:2.6}
+.dc{stroke:var(--sheet);stroke-width:1.5;cursor:pointer}
+.dc.sel{stroke:var(--red);stroke-width:2.6}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:5px;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:12}
+
+/* Ledger & State Overview Strip */
+.ledger{background:var(--sheet);border-radius:10px;padding:clamp(16px,2vw,22px)}
+.lhead{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.lhead-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rankbadge{font:700 12px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:4px;background:var(--soft);border:1px solid var(--rule);color:var(--ink);white-space:nowrap}
+.grade{font:600 12px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:4px;border:1px solid var(--ink);white-space:nowrap}
+.grade.D{border-style:dashed;color:var(--mute)}
+.ststrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+@media(max-width:540px){.ststrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sttile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:6px;border:1px solid var(--rule);background:var(--soft);cursor:pointer;transition:border-color .12s}
+.sttile:hover{border-color:var(--ink)}
+.sttile[aria-current=true]{border-color:var(--ink);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--ink)}
+.sttile .stl{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sttile .stv{font:700 13px/1.1 "Inter Tight",Inter,sans-serif;color:var(--ink)}
+.sttile .stbar{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin-top:2px}
+.sttile .stbar i{display:block;height:100%;background:var(--b4)}
+.sttile[aria-current=true] .stbar i{background:var(--red)}
+.src{font-size:13px;color:var(--mute);margin:8px 0 4px}
+
+/* Org cards, top quick-links, scannability & Form 990 meters */
+.org{border-bottom:1px solid var(--rule)}
+.org>button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:13px 0;cursor:pointer;align-items:baseline}
+.org>button:focus-visible{outline:3px solid var(--focus)}
+.rk{font:700 22px/1 "Inter Tight",Inter,sans-serif;color:var(--mute)}
+.on{font-weight:600;font-size:16px;line-height:1.3}
+.amt{font:700 19.5px/1.1 "Inter Tight",Inter,sans-serif;white-space:nowrap;text-align:right}
+.amt .subamt{display:block;font:500 11.5px/1.25 Inter,system-ui,sans-serif;color:var(--mute);margin-top:2px}
+.natbar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.natbar .mapmodes{margin:0}
+.sub{grid-column:2/4;font-size:13px;color:var(--mute)}
+.fytrend{grid-column:2/4;display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;margin-top:6px}
+.fycol{font-size:11px;color:var(--mute);line-height:1.2}
+.fybar{height:5px;background:var(--soft);border-radius:2px;overflow:hidden;margin-bottom:2px}
+.fybar i{display:block;height:100%;background:var(--b4);border-radius:2px}
+.chev{display:inline-block;transition:transform .15s;margin-left:6px;color:var(--red)}
+.org[data-open=true] .chev{transform:rotate(90deg)}
+.detail{display:none;padding:0 0 16px 40px}
+.org[data-open=true] .detail{display:block}
+.detail h4{font:600 12.5px/1.3 Inter,system-ui,sans-serif;margin:13px 0 4px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.detail ul{margin:0;padding-left:18px}
+.detail li{margin:4px 0}
+.detail .s{font-size:13px;white-space:nowrap}
+.arch{font-size:12px;color:var(--mute);margin-left:4px;white-space:nowrap;text-decoration:none}
+.arch:hover{text-decoration:underline}
+
+/* Card-top quick links bar */
+.orglinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;padding:7px 9px;background:var(--soft);border:1px solid var(--rule);border-radius:7px}
+.orglinks a,.orglinks button{display:inline-flex;align-items:center;gap:4px;font:600 12.5px/1.1 Inter,system-ui,sans-serif;padding:5px 9px;border-radius:5px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);text-decoration:none;cursor:pointer}
+.orglinks a.primary-link{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.orglinks a:hover,.orglinks button:hover{border-color:var(--red);color:var(--red)}
+.orglinks a.primary-link:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.orglinks button.ent-pill{border-color:var(--accent);color:var(--accent)}
+
+/* Card scannability highlight box */
+.flagbox{margin:0 0 10px;padding:9px 11px;border-left:3px solid var(--red);background:var(--flagbg);border-top:1px solid var(--flagbd);border-right:1px solid var(--flagbd);border-bottom:1px solid var(--flagbd);border-radius:0 6px 6px 0;font-size:14px}
+.flagbox .flbl{display:block;font:700 11px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--red);margin-bottom:3px}
+
+/* Form 990 grid & visual meters */
+.f990grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px;background:var(--soft);border:1px solid var(--rule);border-radius:7px;padding:10px}
+.f990grid div b{display:block;font:700 15px/1.2 "Inter Tight",Inter,sans-serif}
+.f990grid div span{font-size:12px;color:var(--mute);display:block}
+.meter{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin:4px 0 3px}
+.meter i{display:block;height:100%;background:var(--b4);border-radius:3px}
+.meter i.high{background:var(--red)}
+
+.splitbox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0;background:var(--soft);border:1px solid var(--rule);border-radius:7px;padding:9px 10px}
+.splitbox b{display:block;font:700 15px/1.2 "Inter Tight",Inter,sans-serif}
+.splitbox span{font-size:12px;color:var(--mute)}
+.cardacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+details.recipe,details.runners{margin-top:10px;border:1px solid var(--rule);border-radius:6px;padding:7px 10px;background:var(--soft);font-size:13px}
+details.recipe summary,details.runners summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.runners ul{margin:8px 0 2px;padding-left:18px}
+details.runners li{margin:4px 0;color:var(--mute)}
+.morebtn{margin-top:12px;width:100%}
+.empty{padding:16px 0;color:var(--mute)}
+.chip{display:inline-block;max-width:100%;font:500 12px/1.3 Inter,system-ui,sans-serif;padding:3px 7px;border-radius:4px;border:1px solid var(--rule);color:var(--mute);margin:4px 6px 0 0;white-space:normal;overflow-wrap:anywhere}
+.chip.T1,.chip.T2,.chip.flag,.chip.win{border-color:var(--red);color:var(--red)}
+.chip.win{font-weight:600}
+.chip.warn{border-color:#d97706;color:#b45309}
+:root[data-theme=dark] .chip.warn{color:#fbbf24;border-color:#f59e0b}
+.chip.lit-ind{border-color:#b45309;color:#b45309;background:rgba(217,119,6,.08);font-weight:600}
+.chip.lit-st{border-color:#6d28d9;color:#6d28d9;background:rgba(109,40,217,.08);font-weight:600}
+.chip.lit-fed{border-color:#175cd3;color:#175cd3;background:rgba(23,92,211,.08);font-weight:600}
+:root[data-theme=dark] .chip.lit-ind{color:#fbbf24;border-color:#f59e0b;background:rgba(245,158,11,.14)}
+:root[data-theme=dark] .chip.lit-st{color:#c4b5fd;border-color:#a78bfa;background:rgba(167,139,250,.14)}
+:root[data-theme=dark] .chip.lit-fed{color:#93c5fd;border-color:#60a5fa;background:rgba(96,165,250,.14)}
+.litbox{margin:10px 0 6px;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;background:var(--soft)}
+.litbox h4{margin:0 0 6px;color:var(--ink)}
+.litlist{margin:0;padding-left:0;list-style:none}
+.litlist li{margin:6px 0;font-size:13.5px;line-height:1.4}
+.warnbox{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--red);border-radius:6px;background:var(--sheet);font-size:14px;font-weight:500}
+.listh{font-size:16.5px;margin:18px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
+.fnd{margin:6px 0;padding-left:0;list-style:none}.fnd li{margin:8px 0}
+.prog{margin-top:18px;border-top:2px solid var(--ink);padding-top:10px}
+.prog h3{font-size:17px;margin-bottom:6px}
+.note{font-size:13.5px;color:var(--mute);margin-top:12px;border-left:3px solid var(--rule);padding-left:10px}
+table{width:100%;border-collapse:collapse;background:var(--sheet);border-radius:8px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.method{background:var(--sheet)}
+.prose{max-width:74ch}
+.prose p,.prose li{margin:0 0 10px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:18px 0}
+.defs div{border-top:2px solid var(--ink);padding-top:8px}
+.defs b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+.dlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.dlbar a{display:inline-flex;align-items:center;text-decoration:none}
+.scroll{overflow-x:auto;max-width:100%}
+.note,.small,.src,.detail,.prose,td,th{overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--mute)}
+dialog{background:var(--sheet);color:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:20px;max-width:620px;width:calc(100% - 24px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h3{margin-bottom:10px}
+dialog label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+dialog input,dialog textarea,dialog select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:14px Inter,system-ui,sans-serif}
+dialog textarea{min-height:92px;resize:vertical}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.cl-item{border-top:1px solid var(--rule);padding:10px 0}
+.cl-item b{display:block;font-size:14px}
+
+/* Org Profile Dialog */
+.ep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.ep-stats div{background:var(--soft);border:1px solid var(--rule);border-radius:6px;padding:8px 10px}
+.ep-stats b{display:block;font:700 17px/1.15 "Inter Tight",Inter,sans-serif}
+.ep-stats span{font-size:11.5px;color:var(--mute)}
+.ep-list{max-height:320px;overflow-y:auto;border:1px solid var(--rule);border-radius:7px}
+.ep-list button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:9px 11px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:13.5px}
+.ep-list button:last-child{border-bottom:0}
+.ep-list button:hover{background:var(--soft)}
+
+/* Inline Visual Feedback & Copy-Editing Overlay (Markup.io + Google Docs Suggesting mode) */
+body.rv-mode-copy [data-rv-field]:hover{outline:2px dashed var(--accent);outline-offset:2px;cursor:text;background:rgba(23,92,211,.06);border-radius:3px}
+body.rv-mode-pin{cursor:crosshair}
+body.rv-mode-pin #rvBar,body.rv-mode-pin #rvDrawer,body.rv-mode-pin dialog{cursor:default}
+.rv-diff{display:inline;font-size:inherit}
+.rv-del{background:var(--delbg);color:var(--delfg);text-decoration:line-through;padding:0 3px;border-radius:3px}
+.rv-ins{background:var(--okbg);color:var(--okfg);font-weight:600;padding:0 4px;border-radius:3px;border-bottom:2px solid var(--okfg)}
+.rv-tag-pill{display:inline-block;font:700 10.5px/1 Inter,sans-serif;padding:2px 6px;border-radius:99px;background:var(--accent);color:#fff;margin-left:5px;vertical-align:middle}
+
+#rvBar{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:96;display:none;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;background:var(--ink);color:var(--bg);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.38);max-width:calc(100vw - 20px);transition:left .18s}
+@media(min-width:980px){body.rv-drawer-open #rvBar{left:calc(50% - 190px)}}
+#rvBar.open{display:flex}
+#rvBar button{font:600 12.5px/1 Inter,system-ui,sans-serif;min-height:30px;padding:0 10px;border-radius:6px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+#rvBar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+#rvBar button.rv-exp{background:var(--okfg);border-color:var(--okfg);color:#fff}
+#rvBar .rv-sep{width:1px;height:18px;background:rgba(255,255,255,.22)}
+
+#rvDrawer{position:fixed;top:0;right:0;bottom:0;width:min(380px,94vw);z-index:95;background:var(--sheet);color:var(--ink);border-left:2px solid var(--ink);box-shadow:-12px 0 36px rgba(0,0,0,.28);display:none;flex-direction:column}
+#rvDrawer.open{display:flex}
+.rv-dhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+.rv-dhead h3{font-size:16px}
+.rv-dfilt{display:flex;gap:5px;padding:8px 14px;border-bottom:1px solid var(--rule);background:var(--soft)}
+.rv-dlist{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.rv-card{border:1px solid var(--rule);border-radius:7px;padding:9px 10px;background:var(--soft);font-size:13px}
+.rv-card .rv-meta{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-bottom:4px;font-size:11.5px;color:var(--mute)}
+.rv-card .rv-acts{display:flex;gap:6px;margin-top:7px}
+.rv-dfoot{padding:10px 14px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px;background:var(--sheet)}
+
+#rvPinLayer{position:fixed;inset:0;pointer-events:none;z-index:80}
+.rv-pin{position:fixed;pointer-events:auto;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--red);color:#fff;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;font:700 11px/1 Inter,sans-serif}
+.rv-pin span{transform:rotate(45deg)}
+.rv-pin.cat-design{background:#175cd3}
+.rv-pin.cat-data{background:#b45309}
+.rv-pin.cat-copy{background:#067647}
+.rv-pin.cat-idea{background:#6d28d9}
+.rv-pin:hover{scale:1.12}
+.rv-origbox{padding:8px 10px;border-radius:6px;background:var(--delbg);color:var(--delfg);font-size:13px;max-height:110px;overflow-y:auto;white-space:pre-wrap;border:1px solid var(--flagbd)}
+.rv-targetmeta{font:600 12px/1.3 Inter,sans-serif;color:var(--accent);margin-bottom:8px}
+
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{position:static}.detail{padding-left:0}.org>button{grid-template-columns:22px minmax(0,1fr)}.amt{grid-column:2;text-align:left}.f990grid,.splitbox,.ep-stats{grid-template-columns:minmax(0,1fr)}
+ .searchbox{min-width:100%}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 8px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="sitenav" role="navigation" aria-label="Primary site sections"><div class="wrap">
+ <div class="sitetabs" id="siteTabs">
+  <button type="button" data-site-tab="map" aria-current="page">Map &amp; State Ledgers</button>
+  <button type="button" data-site-tab="appendix">National Chains Appendix <span class="tabcnt" id="appTabCnt">12</span></button>
+  <button type="button" data-site-tab="method">Methodology &amp; Data</button>
+ </div>
+ <div class="toptools">
+  <button class="btn sm" type="button" id="reviewToggleBtn" aria-pressed="false" title="Toggle inline copy-editing &amp; visual feedback overlay (Ctrl+Shift+E)">✎ Review mode <span class="rv-badge" id="rvTopCount" style="display:none">0</span></button>
+  <button class="btn sm" type="button" id="openChangelog">Changelog</button>
+  <button class="btn sm" type="button" id="openFeedback">Submit a correction</button>
+  <button class="btn sm" type="button" id="themeBtn" aria-label="Toggle light or dark theme">Theme</button>
+ </div>
+</div></div>
+
+<header class="band"><div class="wrap">
+ <div class="toprow">
+  <h1 id="title" data-rv-scope="page" data-rv-field="title">Which nonprofits get the most state money, and which recipients have fraud or audit findings</h1>
+ </div>
+ <p class="lede" id="lede" data-rv-scope="page" data-rv-field="lede">Track the largest state-funded recipients across ten policy fields alongside taxpayer-funded lawfare and organizations with documented fraud settlements or government audit findings across all 50 states and D.C. Click any state, then expand an organization for its website, Form 990 finances, and primary records.</p>
+</div></header>
+
+<nav class="bar" aria-label="Field, search, and state"><div class="wrap">
+ <div class="bar-row1">
+  <div class="seg" role="group" aria-label="Field" id="seg"></div>
+ </div>
+ <div class="bar-row2">
+  <div class="searchbox">
+   <input id="globalSearch" type="search" autocomplete="off" placeholder="Search organizations, EIN (e.g. 13-2621497), city, or sector (press /)" aria-label="Search organizations across all states">
+   <div class="sdrop" id="sdrop" role="listbox" aria-label="Search results"></div>
+  </div>
+  <label class="small state-picker">State <select id="pick" aria-label="Choose a state"></select></label>
+ </div>
+</div></nav>
+
+<main>
+<section class="band" id="mapSection" aria-label="Map and state ledger"><div class="wrap"><div class="readout" id="readout" aria-live="polite"></div></div><div class="wrap grid">
+ <div>
+  <div class="mapmodes" role="group" aria-label="Map shading mode" id="mapmodes">
+   <span class="small">Shade map by:</span>
+   <button type="button" class="mbtn" data-m="total" aria-pressed="true">State fraud &amp; audit findings $</button>
+   <button type="button" class="mbtn" data-m="revpct" aria-pressed="false">Recent state payments $</button>
+   <button type="button" class="mbtn" data-m="capita" aria-pressed="false">$ per resident</button>
+  </div>
+  <p class="modehelp" id="mapModeHelp"></p>
+  <div class="secbar" id="sectorBar" role="group" aria-label="Filter fraud and audit findings by sector"></div>
+  <div class="mapbox" id="mapbox">
+   <svg viewBox="0 0 975 610" role="img" aria-label="Map of the United States shaded by state funding or documented fraud findings in the selected field" id="map">
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--land)"/><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--hatch);stroke-width:2.2"/></pattern></defs>
+    <g id="states"></g><path id="mesh" fill="none" style="stroke:var(--sheet);stroke-width:.8;pointer-events:none"/><g id="dcg"></g>
+   </svg>
+   <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <p class="small" style="margin:6px 0 0">Keyboard shortcuts: <code>/</code> to search · <code>←</code> / <code>→</code> to cycle states.</p>
+ </div>
+ <article class="ledger" id="ledger" aria-live="polite"></article>
+</div></section>
+
+<section class="band appwrap" id="appendixView" aria-label="National Multistate Chains Appendix"><div class="wrap">
+ <div class="readout" id="appReadout" aria-live="polite"></div>
+ <div class="natbar" style="margin-bottom:8px">
+  <h2>National Multistate Chains Appendix</h2>
+  <button type="button" class="btn sm" id="backToFraudBtn">← Back to State Fraud &amp; Audits</button>
+ </div>
+ <p class="small" style="margin:0 0 14px;max-width:86ch">Multistate corporate pharmacy, hospital, laboratory, and home-health chain settlements (such as CVS/Omnicare, Walgreens, UHS, Apria, and Lincare) are wholly segregated from all 51 state ledgers and map totals so national settlements never distort state-by-state rankings. Each company appears once below with its deduplicated national findings and verified FY2024–FY2026 state disbursements (only states with $10,000+ in verified payments are listed).</p>
+ <div id="appList"></div>
+</div></section>
+
+<section class="band" id="natSection" aria-label="National view" style="padding-top:0"><div class="wrap">
+ <div class="natbar">
+  <h2 id="natT">Largest recipients nationally</h2>
+  <div class="mapmodes" id="natToggle" style="display:none" role="group" aria-label="National table ranking">
+   <button type="button" class="mbtn" data-nm="flagged" aria-pressed="true">State fraud &amp; audits $</button>
+   <button type="button" class="mbtn" data-nm="state" aria-pressed="false">Recent state payments $</button>
+   <button type="button" class="mbtn" id="jumpAppendixBtn" style="border-style:dashed">National chains appendix →</button>
+  </div>
+ </div>
+ <p class="small" id="natS"></p>
+ <div class="scroll"><table class="stack" id="natTable"><thead><tr><th>#</th><th>Organization</th><th>State</th><th>Total</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band method" id="method" aria-label="Method"><div class="wrap">
+ <h2>How this was built</h2>
+ <div class="prose" style="margin-top:14px">
+  <p data-rv-scope="method" data-rv-field="money_counted"><b>Money counted.</b> Payments made by each state government's own agencies to an organization, from the state's official checkbook, transparency portal or comptroller payment data, for the three most recent completed state fiscal years each state has published (FY2024–FY2026 for most; each state's years are listed below; where a state's years differ, its page and each affected entry say so). Checkbooks do not separate state from federal pass-through dollars, so a payment counts whatever its original fund source. Where a state publishes per-school amounts for its voucher, scholarship or education-savings-account program, those payments to qualifying schools are added as a separately labelled component. Federal awards paid directly to an organization, local-government payments and private gifts are not counted.</p>
+  <p data-rv-scope="method" data-rv-field="subawards"><b>A second source: federal funds the state awarded.</b> Much state money to local groups is federal grant money that a state agency awards onward (refugee programs, security grants for houses of worship and nonprofits, homeless and HIV programs, school meals, victim services, clean-energy and environmental-justice grants). Checkbooks often omit these grants or record them under other names. State agencies report them to USAspending.gov as sub-awards, so those records were searched for every state, for every organization in the seven funding fields. Only sub-awards whose prime recipient is the state's own government count, dated within the state's FY2024–FY2026. Some states re-file the same award several times or report running year-to-date totals as new rows; those duplicate and re-filed rows were removed, and negative correction rows were netted, so each award counts once. Where a state's refugee program is run by a nonprofit rather than a state agency, that nonprofit's grants to other groups are not state money and are not counted. Security grants for houses of worship and nonprofits pay for the recipient's own security improvements and count as funding for it. The District of Columbia's government administers these security grants for the whole Washington region, so those awards are counted for DC, the government that awarded them, even when the recipient is in Maryland or Virginia. Each organization is counted once: the larger of its checkbook total or its state-reported sub-award total is used, and the two are never added, because the same grant often appears in both. Sub-award figures are amounts awarded, not confirmed payments, and only awards of $30,000 or more must be reported. Entries using them are tagged, and every sub-award row behind them is in the downloadable sub-award file.</p>
+  <p data-rv-scope="method" data-rv-field="form_990"><b>Form 990 financial context &amp; "% of nonprofit revenue" mode.</b> For every nonprofit matched by EIN to IRS e-filed Form 990 / 990-EZ XML records (2023–2026 IRS indexes), cards display latest Total Revenue, Form 990 Government Grants as a share of revenue (Part VIII line 1e ÷ Total Revenue), highest reported officer compensation (title only; no private individuals named), and year-end Net Assets. Because state checkbooks span multiple fiscal years while Form 990 covers one year, the "Annualized state share of revenue" divides the organization's state total by the actual number of fiscal years covered before dividing by Form 990 total revenue. In "% of nonprofit revenue" map mode, each state is shaded by the weighted annualized state share across its top three nonprofits with Form 990 revenue.</p>
+  <p data-rv-scope="method" data-rv-field="who_counts"><b>Who counts.</b> Organizations recognized by the IRS as tax-exempt, matched to the IRS Exempt Organizations Business Master File by EIN. Government-controlled bodies are excluded even when they hold nonprofit status. Name variants of one legal entity are combined; separate legal entities stay separate. Mosques and other congregations that are not in the IRS list but are organized as nonprofits count as nonprofits. In the Muslim-affiliated, LGBTQ+, immigration, DEI &amp; racial-equity consulting, and fraud fields, organizations that are not nonprofits but whose own identity or mission is in the field (for example an Islamic school run as a limited-liability company, an LGBTQ+ clinic, a DEI consulting firm, or a for-profit hospital or care provider) are ranked alongside nonprofits by the same test; each is tagged "For-profit" or "Not a nonprofit". In abortion &amp; reproductive advocacy and climate &amp; environmental advocacy, nonprofits are ranked first and qualifying for-profit clinics or policy firms appear only where fewer than three nonprofits exist. Ordinary businesses whose only link to a field is a product or an owner's identity are not included. Homelessness services lists nonprofits only.</p>
+  <p data-rv-scope="method" data-rv-field="who_qualifies"><b>Who qualifies for a field.</b> An organization qualifies if the subject is its identity or mission, or if it runs a dedicated, named program in the field, judged from its own website, IRS Form 990 and annual reports. Each field stands on its own, so an organization that qualifies in two fields (for example a Planned Parenthood affiliate in both LGBTQ+ and abortion &amp; reproductive advocacy) can appear in both. Acute-care hospital systems and private universities are excluded from the funding lists (with major dedicated clinics noted in the category text) unless a primary source documents the budget or state grant for that specific program, in which case that program budget is stated alongside the institution's total state payments. Once an organization qualifies, all of its state payments are counted, even where most of the money pays for other programs; sentence one of each entry's money summary states what the bulk of the payments funded. <i>Taxpayer-funded lawfare:</i> state-funded organizations filing federal or appellate lawsuits as named plaintiff or petitioner (or directly funding attorneys litigating) in targeted policy domains—abortion and reproductive access, firearms restrictions and gun policy, environmental, climate and fossil-fuel citizen suits, civil rights, voting and fair housing, transgender and LGBTQ+ policy, and immigration or detention enforcement—verified against federal dockets and primary court records (routine commercial, billing, and employment disputes are excluded). <i>LGBTQ+:</i> prioritizes dedicated LGBTQ+ organizations, gender-affirming care clinics (including Planned Parenthood affiliates), and HIV/AIDS organizations whose own materials explicitly emphasize gay and bisexual men, transgender people or LGBTQ+ programs; where fewer than three exist in a state, other HIV/AIDS service organizations fill remaining slots. State-level Planned Parenthood pass-through funds are excluded when the receiving clinic affiliates are already counted, so the same state money is not counted twice. <i>Immigration and refugee services:</i> prioritizes deportation and removal defense, asylum and detention legal aid, direct cash, housing or benefits programs for undocumented immigrants or newly arrived migrants, refugee resettlement and unaccompanied-minor shelters, and immigrant-rights or sanctuary advocacy; where fewer than three exist in a state, English-language, literacy and citizenship providers, migrant farmworker programs (including farmworker housing developers), Latino-serving community organizations and general agencies with a named immigrant program fill remaining slots. <i>Muslim-affiliated:</i> organizations with an Islamic identity or mission, Muslim-led organizations, and groups founded for or mainly serving people from Muslim-majority nationalities or regions (for example Somali or Afghan communities); where the only evidence for a mosque or school is a directory listing, an IRS record or an award address, it is still listed and the entry states that evidence. Interfaith organizations are not counted as Muslim-affiliated unless Muslim identity predominates. <i>DEI &amp; racial-equity consulting:</i> includes nonprofits and for-profit firms whose primary mission or dedicated state-funded work is DEI consulting, racial-equity or implicit-bias training, or race-based advocacy, plus minority- or women-owned (MBE/MWBE/DBE) recipients where primary state records document that race/gender certification or set-aside preference played a critical role in awarding the funds (excluding ordinary low-bid commercial contractors with an optional MBE tag). <i>Abortion &amp; reproductive advocacy:</i> prioritizes abortion providers, abortion funds, medication-abortion networks, and reproductive-rights advocacy organizations; where fewer than three exist in a state, dedicated Title X and family-planning clinics explicitly referring for abortion fill remaining slots (general community action agencies, non-abortion jail-health or shelter contractors, and anti-abortion crisis pregnancy centers are excluded). <i>Climate &amp; environmental advocacy:</i> prioritizes climate-change advocacy, fossil-fuel phaseout, net-zero and electrification policy, and environmental-justice organizations; where fewer than three exist in a state, broader environmental nonprofits with documented climate or decarbonization programs fill remaining slots (generic parks, wildlife, hunting/fishing groups such as Ducks Unlimited and Trout Unlimited, and soil-conservation boards are excluded). <i>Criminal justice reform, bail &amp; violence intervention:</i> nonprofits only; prioritizes bail funds, decarceration and sentencing-reform advocacy, alternative-responder programs, restorative justice, innocence projects, and community violence-intervention (CVI) nonprofits, with reentry and prison-diversion nonprofits filling remaining slots where fewer than three exist. <i>Harm reduction &amp; opioid-settlement NGOs:</i> nonprofits only; prioritizes syringe services programs (SSPs), overdose-prevention and naloxone-distribution nonprofits, drug-policy advocacy, and street-health harm-reduction programs, with state opioid-settlement harm-reduction and peer-recovery naloxone grantees filling remaining slots where fewer than three exist (abstinence-only rehabs excluded). <i>Dark-money pass-throughs (fiscal sponsors &amp; intermediaries):</i> nonprofits only; prioritizes explicit Model A/C fiscal sponsors and public-health or philanthropic pass-through intermediaries that re-grant state money to third-party projects not itemized on state checkbooks, with large re-granting community foundations and regional United Ways filling remaining slots where fewer than three exist. Each entry is tagged with its basis.</p>
+  <p data-rv-scope="method" data-rv-field="homelessness"><b>Homelessness services.</b> This field lists nonprofits only and prioritizes organizations with documented evidence of at least one of four practices: Housing First or low-barrier shelter and permanent supportive housing (operating without sobriety, treatment or work requirements); harm-reduction programs such as syringe exchanges or safe-use supplies; gender-self-identification or transgender-inclusive women's or single-sex shelters (or dedicated LGBTQ+ homelessness shelters); or housing-policy advocacy (such as opposing camping bans or sweeps). Qualifying organizations are ranked first by state dollars. Where fewer than three such organizations received state money in a state, other nonprofits—including community action, behavioral-health, youth and multi-service charities—that directly operate homeless shelters, rapid re-housing, supportive or transitional housing or street outreach fill the remaining slots, ranked by state dollars after the prioritized entries. Domestic-violence shelters are included only when they operate one of the four practices above; agencies that only pass money onward, prevention-only programs and grantmakers do not count, and neither do energy assistance or Head Start on their own. Where a listed agency passes part of its state money on to other agencies, its entry says so.</p>
+  <p data-rv-scope="method" data-rv-field="ties"><b>Ties.</b> When organizations are tied for third place, the tie is broken by the other source's total (the checkbook when sub-awards set the figure, and the reverse), then by the most recent fiscal year. If they are still tied, an organization whose own identity or mission is in the field ranks ahead of one that qualifies through its work or the community it serves, then alphabetical order decides. The note for that field names every tied organization.</p>
+  <p data-rv-scope="method" data-rv-field="fraud_method"><b>Propensity toward fraud and misallocation is ranked differently.</b> This view tracks organizations with verified FY2024–FY2026 state-administered funding across healthcare and Medicaid, in-home care and personal-care agencies, childcare and food-program sponsors, housing and emergency shelter providers, refugee and social-service contractors, behavioral health and disability providers, and state-funded charter schools or grant recipients—both nonprofit and for-profit (for-profits are tagged; drug manufacturers and purely commercial procurement such as road paving or IT hardware are excluded). Every listed organization has a verified FY2024–FY2026 state funding total from a state checkbook, state-prime sub-award, or state agency/audit record; multistate corporate chains require at least $10,000 in verified state disbursements in a state to list there, and local cases with small non-Medicaid checkbook amounts below $10,000 are explicitly tagged. Each state has two lists of up to three organizations: <i>nonprofits, community and care providers</i> (shown first), and <i>major corporations, health systems and managed-care insurers</i>. Organizations with a <b>repeat pattern</b>—two or more distinct settlements, court judgments, separate-year government audit questioned-cost findings, or enforcement actions (2019–2026) involving that state's programs—rank ahead of single-incident organizations, ordered by <b>flagged dollars descending</b>. By default, the Fraud map and National Top 10 display <b>state-specific fraud and audit findings</b> so national multistate settlements (such as CVS, Walgreens, or UHS) do not distort state shading or repeat across the Top 10; national chains appear once each in the deduplicated <i>National chains</i> view alongside their state count and combined state disbursements. Findings are described in the auditors' and courts' own terms, and no private individuals are named. Each state also lists program-level audit findings.</p>
+  <p data-rv-scope="method" data-rv-field="not_counted"><b>Payments not counted.</b> Refunds and returns of unclaimed property, insurance-claim payments, employee pay and benefits (including state-employee health-plan premiums), purchases or leases of land, buildings or right-of-way, and court judgments, settlements or fee awards paid by the state are not funding for an organization's work and are left out of the rankings; where one would have changed a ranking, the entry or note shows it. Property deals of $250,000 or more are compared with the county's assessed value, and a price more than 25% above it is flagged as a possible overpayment.</p>
+ </div>
+ <div class="defs" id="defs"></div>
+ <div class="prose">
+  <p><b>Coverage grades.</b> A: vendor-level payments for all or most agencies, all three years, reproducible. B: vendor-level payments with material gaps (a reporting threshold, excluded agencies, or fewer years). C: award or contract values rather than payments, partial vendor lists, or large gaps. D: no usable vendor-level state payment data.</p>
+  <p><b>Known gaps.</b> Many states pay Medicaid claims through systems that do not name providers. Some checkbooks omit grants, redact or truncate vendor names, cap exports or publish only two years. Illinois, Pennsylvania and South Carolina offer no complete public vendor list, so those states were searched name by name. Alaska publishes vendor-level payments only from July 2026, so its figures are FY2027 year-to-date. Michigan's checkbook could not be read past its firewall, so Michigan's figures rest on federal funds awarded by Michigan agencies and other published records and may understate what Michigan paid. Hawaii's figures are legislative grant appropriations.</p>
+  <p><b>Verification.</b> Each organization was matched to its IRS record by hand, its qualification confirmed from its own materials, and every link checked. Separate reviewers re-derived the figures from the source records, searched for missed organizations, and re-checked every finding's tier, amount and wording; their corrections are included. Every source link includes a Wayback Machine archive fallback, and every entry links to the record a reader needs to check it.</p>
+ </div>
+ <h3 style="margin-top:22px">Sources and coverage by state</h3>
+ <div class="scroll" style="margin-top:10px"><table class="stack" id="covTable"><thead><tr><th>State</th><th>Grade</th><th>Source</th><th>Years</th><th>Notes</th></tr></thead><tbody></tbody></table></div>
+ <div class="dlbar" id="dlbar">
+  <a class="btn" href="data/ngo_state_funding_v7.xlsx">Download Excel workbook (.xlsx)</a>
+  <a class="btn" href="data/ngo_state_funding.csv">Full dataset (CSV)</a>
+  <a class="btn" href="data/subawards_counted.csv">Sub-award rows counted (CSV)</a>
+  <button class="btn" type="button" id="copyCsv">Copy CSV</button>
+  <span class="small" id="copyMsg"></span>
+ </div>
+ <div class="dlbar small" id="catCsvBar" style="margin-top:8px"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap" id="foot">Data compiled November–December 2026 from state payment records and IRS filings.</div></footer>
+
+<!-- Feedback Dialog -->
+<dialog id="fbDlg" aria-labelledby="fbTitle">
+ <h3 id="fbTitle">Submit a correction or tip</h3>
+ <p class="small" style="margin:0">Report a missed larger organization, a broken source link, or a figure discrepancy. Include a primary government or IRS link when available.</p>
+ <form id="fbForm">
+  <label for="fbState">State &amp; field</label>
+  <input id="fbState" required>
+  <label for="fbOrg">Organization (optional)</label>
+  <input id="fbOrg" placeholder="Organization name or EIN">
+  <label for="fbNote">Details &amp; primary source URL</label>
+  <textarea id="fbNote" required placeholder="What should be corrected or added, and what primary URL supports it?"></textarea>
+  <div class="small" id="fbStatus" style="margin-top:8px"></div>
+  <div class="dacts">
+   <button class="btn sm" type="button" id="fbClose">Cancel</button>
+   <button class="btn sm" type="button" id="fbCopy">Copy report text</button>
+   <button class="btn sm primary" type="button" id="fbSubmitBtn">Send report</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- Changelog Dialog -->
+<dialog id="clDlg" aria-labelledby="clTitle">
+ <h3 id="clTitle">Dataset changelog</h3>
+ <div id="clBody"></div>
+ <div class="dacts"><button class="btn sm" type="button" id="clClose">Close</button></div>
+</dialog>
+
+<!-- Cross-State / Cross-Category Organization Profile Dialog -->
+<dialog id="orgProfileDlg" aria-labelledby="epTitle">
+ <h3 id="epTitle">Organization footprint</h3>
+ <div class="small" id="epSub"></div>
+ <div class="ep-stats" id="epStats"></div>
+ <div class="ep-list" id="epList"></div>
+ <div class="dacts"><button class="btn sm" type="button" id="epClose">Close</button></div>
+</dialog>
+
+<!-- Inline Visual Feedback & Copy-Editing Overlay UI -->
+<div id="rvPinLayer" aria-hidden="true"></div>
+
+<div id="rvBar" role="toolbar" aria-label="Visual review and copy-editing toolbar">
+ <button type="button" data-rv-tool="browse" aria-pressed="true" title="Navigate normally">Browse</button>
+ <button type="button" data-rv-tool="copy" aria-pressed="false" title="Click any text to suggest an inline copy edit">✎ Suggest copy edit</button>
+ <button type="button" data-rv-tool="pin" aria-pressed="false" title="Click anywhere on the page to drop a visual comment pin">📍 Drop visual pin</button>
+ <span class="rv-sep" aria-hidden="true"></span>
+ <button type="button" id="rvQueueBtn">Queue (<span id="rvBarCount">0</span>)</button>
+ <button type="button" class="rv-exp" id="rvQuickExport">Export / Copy</button>
+ <button type="button" id="rvExitBtn" title="Close review mode">✕ Exit</button>
+</div>
+
+<aside id="rvDrawer" aria-label="Review queue">
+ <div class="rv-dhead">
+  <h3>Review Queue (<span id="rvDrawerCount">0</span>)</h3>
+  <button class="btn sm" type="button" id="rvDrawerClose">Close</button>
+ </div>
+ <div class="rv-dfilt" role="group" aria-label="Filter review items">
+  <button class="btn sm" type="button" data-rv-f="all" aria-pressed="true">All</button>
+  <button class="btn sm" type="button" data-rv-f="copy" aria-pressed="false">Copy edits</button>
+  <button class="btn sm" type="button" data-rv-f="pin" aria-pressed="false">Visual pins</button>
+ </div>
+ <div class="rv-dlist" id="rvList"></div>
+ <div class="rv-dfoot">
+  <button class="btn sm primary" type="button" id="rvCopyBundleBtn">Copy Review Bundle</button>
+  <button class="btn sm" type="button" id="rvDownloadBtn">Download review_edits.json</button>
+  <button class="btn sm" type="button" id="rvClearAllBtn" style="margin-left:auto">Clear all</button>
+ </div>
+</aside>
+
+<!-- Copy-Edit Suggestion Dialog -->
+<dialog id="rvEditDlg" aria-labelledby="rvEditTitle">
+ <h3 id="rvEditTitle">Suggest copy edit</h3>
+ <div class="rv-targetmeta" id="rvEditMeta"></div>
+ <label>Current text</label>
+ <div class="rv-origbox" id="rvEditOrig"></div>
+ <form id="rvEditForm">
+  <label for="rvEditNew">Suggested replacement</label>
+  <textarea id="rvEditNew" required></textarea>
+  <label for="rvEditWhy">Note / rationale (optional)</label>
+  <input id="rvEditWhy" placeholder="e.g. tighten wording, highlight specific program, fix phrasing">
+  <div class="dacts">
+   <button class="btn sm" type="button" id="rvEditDelete" style="display:none;margin-right:auto;color:var(--red);border-color:var(--red)">Remove edit</button>
+   <button class="btn sm" type="button" id="rvEditCancel">Cancel</button>
+   <button class="btn sm primary" type="button" id="rvEditSave">Save suggestion</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- Visual Comment Pin Dialog -->
+<dialog id="rvPinDlg" aria-labelledby="rvPinTitle">
+ <h3 id="rvPinTitle">Drop visual comment pin</h3>
+ <div class="rv-targetmeta" id="rvPinMeta"></div>
+ <form id="rvPinForm">
+  <label for="rvPinCat">Category</label>
+  <select id="rvPinCat">
+   <option value="design">Design / Layout</option>
+   <option value="copy">Copy / Wording</option>
+   <option value="data">Data / Fact-check</option>
+   <option value="bug">Bug / Broken UI</option>
+   <option value="idea">Idea / Feature</option>
+  </select>
+  <label for="rvPinNote">Comment</label>
+  <textarea id="rvPinNote" required placeholder="Describe what should change here..."></textarea>
+  <div class="dacts">
+   <button class="btn sm" type="button" id="rvPinDelete" style="display:none;margin-right:auto;color:var(--red);border-color:var(--red)">Delete pin</button>
+   <button class="btn sm" type="button" id="rvPinCancel">Cancel</button>
+   <button class="btn sm primary" type="button" id="rvPinSave">Save pin</button>
+  </div>
+ </form>
+</dialog>
+
+<!-- Export Bundle Modal (sandbox-safe copy + download) -->
+<dialog id="rvExportDlg" aria-labelledby="rvExportTitle">
+ <h3 id="rvExportTitle">Review Bundle — Paste in Chat or Download</h3>
+ <p class="small" style="margin:0 0 8px">Copy this structured bundle and paste it back into chat (or download <code>review_edits.json</code>) so every copy edit and visual note can be applied directly to the source files.</p>
+ <textarea id="rvExportText" readonly style="min-height:220px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace"></textarea>
+ <div class="small" id="rvExportStatus" style="margin-top:6px"></div>
+ <div class="dacts">
+  <button class="btn sm" type="button" id="rvExportDl">Download review_edits.json</button>
+  <button class="btn sm primary" type="button" id="rvExportCopy">Copy bundle</button>
+  <button class="btn sm" type="button" id="rvExportClose">Close</button>
+ </div>
+</dialog>
+
+<!--EMBED_DATA_HERE-->
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = u => /^https?:\/\//.test(String(u||'')) ? esc(u) : '#';
+const ext = ' target="_blank" rel="noopener noreferrer"';
+const archLink = (u, a) => {
+  if (!/^https?:\/\//.test(String(u||'')) || String(u).includes('web.archive.org')) return '';
+  const target = /^https?:\/\//.test(String(a||'')) ? a : 'https://web.archive.org/web/*/' + u;
+  return `<a class="arch" href="${esc(target)}"${ext} title="Wayback Machine archive">[archive]</a>`;
+};
+const money = n => { n = +n || 0; const a = Math.abs(n);
+  return a >= 1e9 ? '$' + (n/1e9).toFixed(2) + 'B' : a >= 1e6 ? '$' + (n/1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M' : a >= 1e3 ? '$' + Math.round(n/1e3) + 'K' : '$' + Math.round(n); };
+const capitaFmt = n => { n = +n || 0; return n >= 100 ? '$' + Math.round(n) : '$' + n.toFixed(2); };
+const pctFmt = n => (n == null || isNaN(n)) ? '—' : (+n).toFixed(1) + '%';
+const fyl = a => { a = a || []; if (!a.length) return ''; const f = a[0], l = String(a[a.length - 1]).slice(-2); return a.length > 1 ? f + '–' + l : f; };
+const full = n => '$' + Math.round(+n||0).toLocaleString('en-US');
+const fmtEin = e => { const d = String(e || '').replace(/\D/g, ''); return d.length === 9 ? d.slice(0, 2) + '-' + d.slice(2) : String(e || ''); };
+
+const SHORT_CAT = {
+  hhs: 'Fraud & audits', appendix: 'National chains appendix', lawfare: 'Taxpayer-funded lawfare',
+  muslim: 'Muslim', lgbtq: 'LGBTQ+', homeless: 'Homelessness',
+  immig: 'Immigration', dei: 'DEI & equity', abortion: 'Abortion', climate: 'Climate',
+  justice: 'Justice & bail', harmred: 'Harm reduction', fiscalspon: 'Dark-money pass-throughs'
+};
+const WATCHDOG_KEYS = new Set(['hhs', 'lawfare', 'fiscalspon']);
+const SECTORS = ['All', 'Medicaid & Healthcare', 'Childcare & Food', 'Behavioral Health & Disability', 'Housing & Homelessness', 'In-Home & Senior Care', 'Education & Charters', 'Refugee, Social & Grants'];
+
+const S = { cat: 'hhs', lastMapCat: 'hhs', st: 'MD', open: -1, appOpen: -1, sector: 'All', mode: 'total', natHhs: 'flagged', showAll: false, req: 0,
+            M: null, SUM: null, FULL: null, cache: {}, offline: false, order: [] };
+let CATS = [];
+const isH = () => S.cat === 'hhs';
+const isApp = () => S.cat === 'appendix';
+
+const safeCopy = async txt => {
+  try {
+    if (window.self === window.top && location.origin !== 'null' && navigator.clipboard?.writeText) { await navigator.clipboard.writeText(txt); return true; }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+};
+
+const makeSummaryFromFull = d => {
+  const states = {}, nat = {}, nat_state = [], idx = [];
+  for (const c of d.meta.categories) nat[c.key] = [];
+  for (const [ab, s] of Object.entries(d.states)) {
+    const stats = {};
+    for (const c of d.meta.categories) {
+      const orgs = (s.categories[c.key]?.orgs) || [];
+      const tot = orgs.reduce((a, o) => a + (+o.amount || 0), 0);
+      const locTot = c.key === 'hhs' ? orgs.reduce((a, o) => a + (+o.local_flagged || +o.flagged_amount || +o.amount || 0), 0) : tot;
+      const stTot = c.key === 'hhs' ? orgs.reduce((a, o) => a + (+(o.state_hhs_money?.amount) || 0), 0) : tot;
+      const repN = c.key === 'hhs' ? orgs.filter(o => (o.incident_count || (o.findings || []).length || 1) >= 2).length : 0;
+      const enfN = c.key === 'hhs' ? orgs.filter(o => o.fraud_bucket === 'enforcement').length : 0;
+      const audN = c.key === 'hhs' ? orgs.filter(o => o.fraud_bucket === 'audit_risk').length : 0;
+      const stillN = c.key === 'hhs' ? orgs.filter(o => o.still_funded_after).length : 0;
+      const bySec = {};
+      if (c.key === 'hhs') {
+        for (const o of orgs) {
+          const sg = o.sector_group || 'Medicaid & Healthcare';
+          const b = bySec[sg] || (bySec[sg] = { total: 0, state_total: 0, n: 0 });
+          b.total += (+o.local_flagged || +o.flagged_amount || +o.amount || 0);
+          b.state_total += (+(o.state_hhs_money?.amount) || 0);
+          b.n += 1;
+        }
+      }
+      let numA = 0, denR = 0;
+      for (const o of orgs.slice(0, 3)) {
+        const rev = o.f990?.total_revenue, ann = o.annualized_state;
+        if (rev > 0 && ann > 0 && !/^(for-profit|not a nonprofit)/i.test(o.entity_type || '')) { numA += ann; denR += rev; }
+      }
+      stats[c.key] = { total: c.key === 'hhs' ? locTot : tot, local_flagged: locTot, state_total: stTot, n: orgs.length, local_n: orgs.length, enf_n: enfN, aud_n: audN, still_n: stillN, repeat_n: repN, rev_pct: denR > 0 ? Math.round(numA / denR * 1000) / 10 : null };
+      if (c.key === 'hhs') stats[c.key].by_sector = bySec;
+      orgs.forEach((o, i) => {
+        const inc = o.incident_count || (o.findings || []).length || 0;
+        const smAmt = +(o.state_hhs_money?.amount) || 0;
+        if (c.key === 'hhs') {
+          const lf = +o.local_flagged || 0;
+          if (lf > 0) nat[c.key].push({ ab, sn: s.name, i, name: o.name, amount: lf, state_money: smAmt, incidents: inc, sector: o.sector || '' });
+          if (smAmt > 0) nat_state.push({ ab, sn: s.name, i, name: o.name, amount: smAmt, flagged: +o.flagged_amount || +o.amount || 0, incidents: inc, sector: o.sector || '' });
+        } else {
+          nat[c.key].push({ ab, sn: s.name, i, name: o.name, amount: +o.amount || 0, state_money: smAmt, incidents: inc, sector: o.sector || '' });
+        }
+        const litKw = o.litigation ? ' ' + (o.litigation.targets || []).map(t => ({ industry: 'sues industry lawsuit', state: 'sues state gov lawsuit', federal: 'sues federal gov lawsuit' }[t] || '')).join(' ') : '';
+        const kw = ((o.sector || '') + ' ' + (o.qualification?.basis || '') + litKw + ' ' + (o.examples || []).slice(0, 2).map(e => (e.text || '').slice(0, 80)).join(' ')).slice(0, 210);
+        idx.push({ st: ab, sn: s.name, c: c.key, i, n: o.name, e: o.ein || '', ci: o.city || '', a: +o.amount || 0, k: kw });
+      });
+    }
+    states[ab] = { name: s.name, grade: s.grade, pop: s.pop || 0, last_verified: s.last_verified || '', source: s.source, stats, ranks: {}, pending_v3: s.pending_v3 };
+  }
+  for (const c of d.meta.categories) {
+    const ck = c.key, metric = ck === 'hhs' ? 'local_flagged' : 'total';
+    const ranked = Object.entries(states).sort((a, b) => ((b[1].stats[ck]?.[metric] || 0) - (a[1].stats[ck]?.[metric] || 0)) || a[0].localeCompare(b[0]));
+    ranked.forEach(([ab, stObj], idxR) => { stObj.ranks[ck] = (stObj.stats[ck]?.[metric] || 0) > 0 ? idxR + 1 : null; });
+  }
+  for (const k of Object.keys(nat)) { nat[k].sort((a, b) => b.amount - a.amount); nat[k] = nat[k].slice(0, 10); }
+  nat_state.sort((a, b) => b.amount - a.amount);
+  return { meta: d.meta, states, nat, nat_state: nat_state.slice(0, 10), appendix_chains: d.appendix_chains || [], entities: d.entities || {}, idx };
+};
+
+const getState = async ab => {
+  if (S.cache[ab]) return S.cache[ab];
+  if (S.FULL?.states?.[ab]) { S.cache[ab] = S.FULL.states[ab]; return S.cache[ab]; }
+  const r = await fetch(`data/states/${ab}.json`);
+  if (!r.ok) throw new Error('Could not load ' + ab);
+  const st = await r.json();
+  S.cache[ab] = st;
+  return st;
+};
+
+const load = async () => {
+  const mEl = document.getElementById('mapdata'), nEl = document.getElementById('ngodata');
+  if (mEl && nEl) {
+    S.offline = true;
+    S.M = JSON.parse(mEl.textContent);
+    S.FULL = JSON.parse(nEl.textContent);
+    S.SUM = makeSummaryFromFull(S.FULL);
+    Object.assign(S.cache, S.FULL.states);
+  } else {
+    const [m, sum] = await Promise.all([
+      fetch('data/map.json').then(r => r.json()),
+      fetch('data/summary.json').then(r => r.json())
+    ]);
+    S.M = m; S.SUM = sum;
+  }
+  CATS = S.SUM.meta.categories;
+  S.order = Object.entries(S.M.states).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([ab]) => ab);
+  if (!S.SUM.states[S.st]) S.st = S.order[0];
+  initTheme();
+  fromHash();
+  build();
+  initReview();
+  await render();
+};
+
+const initTheme = () => {
+  try {
+    const saved = localStorage.getItem('ngo_theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+  const syncLabel = () => {
+    const cur = document.documentElement.dataset.theme;
+    const isDark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+    $('#themeBtn').textContent = isDark ? '☀ Light' : '☾ Dark';
+  };
+  syncLabel();
+  $('#themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.dataset.theme;
+    const isDark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+    const next = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('ngo_theme', next); } catch (e) {}
+    syncLabel();
+  });
+};
+
+const fromHash = () => {
+  const h = location.hash.slice(1).toLowerCase(); if (!h) return;
+  if (h === 'appendix' || h.startsWith('appendix-')) { S.cat = 'appendix'; return; }
+  const parts = h.split('-');
+  if (parts[0] && S.SUM.states[parts[0].toUpperCase()]) S.st = parts[0].toUpperCase();
+  if (parts[1] && (parts[1] === 'appendix' || CATS.some(c => c.key === parts[1]))) S.cat = parts[1];
+  if (parts[2] !== undefined && /^\d+$/.test(parts[2])) {
+    S.open = +parts[2];
+    if (S.open >= 3) S.showAll = true;
+  } else {
+    S.open = -1; S.showAll = false;
+  }
+};
+const toHash = () => {
+  const h = isApp() ? '#appendix' : ('#' + S.st.toLowerCase() + '-' + S.cat + (S.open >= 0 ? '-' + S.open : ''));
+  try { history.replaceState(null, '', h); } catch (e) {}
+};
+
+const metricVal = ab => {
+  const s = S.SUM.states[ab]; if (!s) return null;
+  const st = s.stats[S.cat]; if (!st) return 0;
+  if (isH()) {
+    const src = (S.sector !== 'All' && st.by_sector) ? (st.by_sector[S.sector] || { total: 0, state_total: 0 }) : st;
+    if (S.mode === 'revpct') return src.state_total || 0;
+    if (S.mode === 'capita') return (s.pop > 0 && (src.total || 0) > 0) ? (src.total / s.pop) : 0;
+    return src.total || 0;
+  }
+  if (S.mode === 'capita') return (s.pop > 0 && st.total > 0) ? st.total / s.pop : 0;
+  if (S.mode === 'revpct') return st.rev_pct || 0;
+  return st.total;
+};
+const fmtMetric = v => (S.mode === 'capita') ? capitaFmt(v) : (!isH() && S.mode === 'revpct') ? pctFmt(v) : money(v);
+
+const bins = () => {
+  const v = Object.keys(S.SUM.states).map(metricVal).filter(x => x > 0).sort((a, b) => a - b);
+  if (v.length < 5) return [v[0] || 1, v[0] || 1, v[0] || 1, v[0] || 1];
+  const q = p => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+  return [q(.2), q(.4), q(.6), q(.8)];
+};
+const fillFor = (ab, B) => {
+  const s = S.SUM.states[ab]; if (!s) return 'url(#hatch)';
+  const v = metricVal(ab);
+  if (s.grade === 'D' && !(s.stats[S.cat]?.total)) return 'url(#hatch)';
+  if (!v) return 'var(--land)';
+  const i = B.filter(b => v > b).length;
+  return `var(--b${i + 1})`;
+};
+
+const makeCsvFromFull = () => {
+  const q = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['state','coverage_grade','category','rank','organization','ein','city','amount_fy_total','hhs_local_flagged','hhs_state_money','hhs_incident_count','hhs_sector','fiscal_years','f990_total_revenue','annualized_state_rev_pct','f990_gov_grants_pct','f990_top_exec_comp','f990_top_exec_title','org_url','amount_basis','qualification_basis','payment_source_url','irs_url','entity_type','hhs_segment','window_note'].join(',')];
+  const srcObj = S.FULL ? S.FULL.states : S.cache;
+  for (const [ab, s] of Object.entries(srcObj).sort((a, b) => a[0].localeCompare(b[0]))) {
+    for (const c of CATS) {
+      for (const o of (s.categories[c.key]?.orgs || [])) {
+        const f9 = o.f990 || {};
+        rows.push([ab, s.grade, c.label, o.rank, o.name, o.ein || '', o.city || '', Math.round((+o.amount || 0) * 100) / 100,
+          o.local_flagged ?? '', o.state_hhs_money?.amount ?? '', o.incident_count ?? '', o.sector || '',
+          (s.source.fiscal_years || []).join(';'), f9.total_revenue ?? '', o.state_rev_pct ?? '', f9.gov_grants_pct ?? '',
+          f9.top_exec_comp ?? '', f9.top_exec_title ?? '', o.org_url || '', o.amount_basis || '', o.qualification?.basis || '',
+          o.payment_source_url || '', o.irs_url || '', o.entity_type || '', o.segment || '', o.window_note || ''].map(q).join(','));
+      }
+    }
+  }
+  return rows.join('\n') + '\n';
+};
+
+const jumpToOrg = async (ab, cat, idx) => {
+  S.st = ab.toUpperCase();
+  S.cat = cat;
+  S.open = idx;
+  if (idx >= 3) S.showAll = true;
+  await render();
+  const card = document.querySelector(`#ledger .org button[data-i="${idx}"]`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else $('#ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+const openOrgProfile = ek => {
+  const ent = S.SUM.entities?.[ek];
+  if (!ent) return;
+  $('#epTitle').textContent = ent.name;
+  $('#epSub').textContent = (ent.ein ? 'EIN ' + fmtEin(ent.ein) + ' · ' : 'Multistate corporate group · ') + `Listed ${ent.appearances.length} times across ${ent.n_states} ${ent.n_states === 1 ? 'state' : 'states'} and ${ent.n_cats} ${ent.n_cats === 1 ? 'category' : 'categories'}. Click any row to jump directly to that card.`;
+  const maxFl = Math.max(0, ...ent.appearances.map(a => a.flagged || 0));
+  $('#epStats').innerHTML = `
+    <div><b>${ent.appearances.length}</b><span>Total appearances (${ent.n_states} ${ent.n_states === 1 ? 'state' : 'states'})</span></div>
+    <div><b>${money(ent.total_state_money)}</b><span>Combined verified state $</span></div>
+    <div><b>${maxFl ? money(maxFl) : ent.n_cats + (ent.n_cats === 1 ? ' tab' : ' tabs')}</b><span>${maxFl ? 'Largest linked fraud/audit finding' : 'Categories represented'}</span></div>`;
+  $('#epList').innerHTML = ent.appearances.map(a => {
+    const cl = SHORT_CAT[a.cat] || a.cat;
+    const right = a.cat === 'hhs'
+      ? `${money(a.amount)} state $${a.flagged ? ' · ' + money(a.flagged) + ' flagged' : ''}`
+      : money(a.amount);
+    return `<button type="button" data-ep-st="${esc(a.st)}" data-ep-c="${esc(a.cat)}" data-ep-i="${a.i}">
+      <span><b>${esc(a.sn)}</b> · ${esc(cl)}<br><span class="small">${esc(a.name)}</span></span>
+      <span style="font-weight:700;white-space:nowrap;text-align:right">${esc(right)}</span>
+    </button>`;
+  }).join('');
+  $('#orgProfileDlg').showModal();
+};
+
+const build = () => {
+  const wdCats = CATS.filter(c => WATCHDOG_KEYS.has(c.key));
+  const fdCats = CATS.filter(c => !WATCHDOG_KEYS.has(c.key));
+  const nChains = (S.SUM.appendix_chains || []).length;
+  const appCntEl = $('#appTabCnt'); if (appCntEl) appCntEl.textContent = String(nChains);
+  $('#siteTabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-site-tab]'); if (!b) return;
+    const t = b.dataset.siteTab;
+    if (t === 'appendix') {
+      if (!isApp()) S.lastMapCat = S.cat;
+      S.cat = 'appendix'; S.appOpen = -1; render(); scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (t === 'map') {
+      if (isApp()) S.cat = S.lastMapCat || 'hhs';
+      render(); scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (t === 'method') {
+      $('#method')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+  $('#seg').innerHTML = `
+    <span class="navgrp"><span class="navlbl">Watchdog</span>${wdCats.map(c => `<button type="button" data-c="${esc(c.key)}" aria-pressed="false" title="${esc(c.label)}">${esc(SHORT_CAT[c.key] || c.label)}</button>`).join('')}</span>
+    <span class="navgrp"><span class="navlbl">Funding fields</span>${fdCats.map(c => `<button type="button" data-c="${esc(c.key)}" aria-pressed="false" title="${esc(c.label)}">${esc(SHORT_CAT[c.key] || c.label)}</button>`).join('')}</span>`;
+  $('#seg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.cat = b.dataset.c; S.lastMapCat = S.cat; S.open = -1; S.showAll = false;
+    render();
+  });
+
+  $('#sectorBar').innerHTML = `<span class="small" style="margin-right:2px">Sector:</span>` + SECTORS.map(sec =>
+    `<button type="button" class="secbtn" data-sec="${esc(sec)}" aria-pressed="${sec === S.sector}">${esc(sec === 'All' ? 'All sectors' : sec)}</button>`).join('');
+  $('#sectorBar').addEventListener('click', e => {
+    const b = e.target.closest('button[data-sec]'); if (!b) return;
+    S.sector = b.dataset.sec; S.open = -1;
+    render();
+  });
+
+  $('#backToFraudBtn').addEventListener('click', () => { S.cat = 'hhs'; S.open = -1; render(); });
+  $('#jumpAppendixBtn').addEventListener('click', () => { S.cat = 'appendix'; S.appOpen = -1; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#appList').addEventListener('click', e => {
+    const b = e.target.closest('.appcard>button'); if (!b) return;
+    const i = +b.dataset.ai;
+    S.appOpen = S.appOpen === i ? -1 : i;
+    renderAppendix();
+  });
+
+  $('#mapmodes').addEventListener('click', e => {
+    const b = e.target.closest('button[data-m]'); if (!b || b.disabled) return;
+    S.mode = b.dataset.m;
+    render();
+  });
+
+  $('#natToggle').addEventListener('click', e => {
+    const b = e.target.closest('button[data-nm]'); if (!b) return;
+    S.natHhs = b.dataset.nm;
+    renderNat();
+  });
+
+  const names = Object.entries(S.M.states).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  $('#pick').innerHTML = names.map(([ab, s]) => `<option value="${esc(ab)}">${esc(s.name)}</option>`).join('');
+  $('#pick').addEventListener('change', e => { S.st = e.target.value; S.open = -1; S.showAll = false; render(); });
+
+  $('#states').innerHTML = names.filter(([ab]) => ab !== 'DC').map(([ab, s]) =>
+    `<path class="st" data-s="${esc(ab)}" d="${esc(s.d)}" tabindex="0" role="button" aria-label="${esc(s.name)}"></path>`).join('');
+  $('#mesh').setAttribute('d', S.M.mesh);
+  const dc = S.M.states.DC;
+  if (dc) $('#dcg').innerHTML = `<circle class="dc st" data-s="DC" cx="${dc.c[0] + 26}" cy="${dc.c[1] + 18}" r="8" tabindex="0" role="button" aria-label="District of Columbia"></circle><text x="${dc.c[0] + 38}" y="${dc.c[1] + 22}" style="font:600 12px Inter,system-ui,sans-serif;fill:var(--mute)">DC</text>`;
+
+  const svg = $('#map'), tip = $('#tip'), box = $('#mapbox');
+  const pickSt = t => { const p = t.closest('[data-s]'); return p && p.dataset.s; };
+  svg.addEventListener('click', e => {
+    if (RV.active && RV.tool === 'pin') return;
+    const ab = pickSt(e.target); if (!ab) return;
+    S.st = ab; S.open = -1; S.showAll = false; render();
+    if (innerWidth < 900) $('#ledger').scrollIntoView({ behavior: 'smooth' });
+  });
+  svg.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && pickSt(e.target)) {
+      e.preventDefault(); S.st = pickSt(e.target); S.open = -1; S.showAll = false; render();
+    }
+  });
+  svg.addEventListener('mousemove', e => {
+    const ab = pickSt(e.target); if (!ab) { tip.style.opacity = 0; return; }
+    const r = box.getBoundingClientRect(), s = S.SUM.states[ab], st = s?.stats[S.cat];
+    const v = metricVal(ab);
+    let txt = '';
+    if (s && s.grade === 'D' && !st?.total) txt = 'no usable payment data';
+    else if (!v) txt = isH() ? (S.sector !== 'All' ? `no ${S.sector} findings` : 'none found') : (S.mode === 'revpct' ? 'no Form 990 revenue ratio' : 'none found');
+    else if (isH() && S.mode === 'total') txt = `${money(v)} state fraud/audits (${(S.sector !== 'All' && st.by_sector?.[S.sector]?.n) ? st.by_sector[S.sector].n : st.n} local orgs)`;
+    else if (isH() && S.mode === 'revpct') txt = `${money(v)} verified state payments (${(S.sector !== 'All' && st.by_sector?.[S.sector]?.n) ? st.by_sector[S.sector].n : st.n} local orgs)`;
+    else if (isH() && S.mode === 'capita') txt = `${capitaFmt(v)} / resident (${money(S.sector !== 'All' ? (st.by_sector?.[S.sector]?.total || 0) : st.total)} state-specific)`;
+    else if (S.mode === 'capita') txt = `${capitaFmt(v)} / resident (${money(st.total)} total)`;
+    else if (S.mode === 'revpct') txt = `${pctFmt(v)} weighted annualized share of 990 rev`;
+    else txt = `${money(v)} to top ${st.n}`;
+    tip.textContent = `${S.M.states[ab].name}: ${txt}`;
+    tip.style.left = Math.min(e.clientX - r.left + 12, Math.max(8, r.width - 260)) + 'px';
+    tip.style.top = Math.min(e.clientY - r.top + 12, Math.max(8, r.height - 40)) + 'px';
+    tip.style.opacity = 1;
+  });
+  svg.addEventListener('mouseleave', () => tip.style.opacity = 0);
+
+  // Global search (#1) — wide input, EIN/hyphen/bare/partial aware
+  const sinp = $('#globalSearch'), sdrop = $('#sdrop');
+  if (S.SUM.idx?.length) sinp.placeholder = `Search ${S.SUM.idx.length.toLocaleString('en-US')} orgs, EIN (e.g. 13-2621497), city, sector (press /)`;
+  const runSearch = () => {
+    const raw = sinp.value.trim().toLowerCase().replace(/[–—−]/g, '-');
+    const q = raw.replace(/^[·•:\s]+/, '').replace(/^ein[:\s#]+/, '').trim();
+    if (q.length < 2) { sdrop.classList.remove('open'); sdrop.innerHTML = ''; return; }
+    const terms = q.split(/\s+/).filter(Boolean);
+    const hits = [];
+    for (const row of (S.SUM.idx || [])) {
+      const ed = String(row.e || '').replace(/\D/g, '');
+      const ef = ed.length === 9 ? ed.slice(0, 2) + '-' + ed.slice(2) : ed;
+      const hay = (row.n + ' ' + row.sn + ' ' + row.st + ' ' + (ed ? 'ein ' + ed + ' ' + ef : '') + ' ' + row.ci + ' ' + row.k).toLowerCase();
+      if (terms.every(t => hay.includes(t) || (/^\d[\d-]+$/.test(t) && ed && ed.includes(t.replace(/-/g, ''))))) hits.push(row);
+      if (hits.length >= 16) break;
+    }
+    if (!hits.length) {
+      sdrop.innerHTML = '<div style="padding:10px 12px" class="small">No matching organizations found.</div>';
+    } else {
+      sdrop.innerHTML = hits.map(h => `<button type="button" data-st="${esc(h.st)}" data-c="${esc(h.c)}" data-i="${h.i}">
+        <span><span class="snm">${esc(h.n)}</span><span class="smeta">${esc(h.sn)} · ${esc(SHORT_CAT[h.c] || h.c)}${h.ci ? ' · ' + esc(h.ci) : ''}${h.e ? ' · EIN ' + esc(fmtEin(h.e)) : ''}</span></span>
+        <span class="samt">${money(h.a)}</span></button>`).join('');
+    }
+    sdrop.classList.add('open');
+  };
+  sinp.addEventListener('input', runSearch);
+  sinp.addEventListener('focus', () => { if (sinp.value.trim().length >= 2) runSearch(); });
+  sinp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = sdrop.querySelector('button[data-st]');
+      if (first) { e.preventDefault(); first.click(); }
+    }
+  });
+  sdrop.addEventListener('click', e => {
+    const b = e.target.closest('button[data-st]'); if (!b) return;
+    sdrop.classList.remove('open'); sinp.value = '';
+    jumpToOrg(b.dataset.st, b.dataset.c, +b.dataset.i);
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.searchbox')) sdrop.classList.remove('open'); });
+
+  // National table clicks (jump to org OR open deduplicated chain profile)
+  $('#natTable tbody').addEventListener('click', e => {
+    const ep = e.target.closest('a[data-ep]');
+    if (ep) { e.preventDefault(); openOrgProfile(ep.dataset.ep); return; }
+    const a = e.target.closest('a[data-st]'); if (!a) return;
+    e.preventDefault();
+    jumpToOrg(a.dataset.st, a.dataset.c, +a.dataset.i);
+  });
+
+  // Org Profile Dialog events
+  $('#epClose').addEventListener('click', () => $('#orgProfileDlg').close());
+  $('#epList').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ep-st]'); if (!b) return;
+    $('#orgProfileDlg').close();
+    jumpToOrg(b.dataset.epSt, b.dataset.epC, +b.dataset.epI);
+  });
+
+  // Ledger interactions (State overview tile, Org Profile pill, expand card, show more, copy deep link)
+  $('#ledger').addEventListener('click', e => {
+    if (RV.active && RV.tool !== 'browse') return;
+    const tile = e.target.closest('button[data-tile-cat]');
+    if (tile) { S.cat = tile.dataset.tileCat; S.open = -1; S.showAll = false; render(); return; }
+    const ep = e.target.closest('button[data-ep]');
+    if (ep) { openOrgProfile(ep.dataset.ep); return; }
+    const cp = e.target.closest('button[data-copylink]');
+    if (cp) {
+      const h = '#' + S.st.toLowerCase() + '-' + S.cat + '-' + cp.dataset.copylink;
+      const fullUrl = (location.origin && location.origin !== 'null' ? location.origin + location.pathname : '') + h;
+      safeCopy(fullUrl || h).then(ok => { cp.textContent = ok ? 'Link copied!' : h; setTimeout(() => cp.textContent = 'Copy link to this org', 1500); });
+      return;
+    }
+    const mb = e.target.closest('button[data-more]');
+    if (mb) { S.showAll = !S.showAll; renderLedger(); return; }
+    const b = e.target.closest('.org>button'); if (!b) return;
+    const i = +b.dataset.i; S.open = S.open === i ? -1 : i;
+    renderLedger(); toHash();
+  });
+
+  // Readout Appendix jump button
+  $('#readout').addEventListener('click', e => {
+    const b = e.target.closest('#openAppendixKpi'); if (!b) return;
+    S.cat = 'appendix'; S.appOpen = -1; render();
+  });
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') {
+      e.preventDefault(); toggleReviewMode(); return;
+    }
+    if (e.key === 'Escape') {
+      sdrop.classList.remove('open');
+      for (const id of ['fbDlg', 'clDlg', 'orgProfileDlg', 'rvEditDlg', 'rvPinDlg', 'rvExportDlg']) {
+        const d = $('#' + id); if (d?.open) d.close();
+      }
+      return;
+    }
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === '/') { e.preventDefault(); sinp.focus(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const idx = S.order.indexOf(S.st);
+      if (idx >= 0) {
+        S.st = S.order[(idx + (e.key === 'ArrowRight' ? 1 : -1) + S.order.length) % S.order.length];
+        S.open = -1; S.showAll = false; render();
+      }
+    }
+  });
+
+  $('#defs').innerHTML = CATS.map(c => `<div><b>${esc(c.label)}</b><span class="small" style="color:inherit" data-rv-scope="def" data-rv-cat="${esc(c.key)}" data-rv-field="category_def">${esc(c.def)}</span></div>`).join('');
+  $('#covTable tbody').innerHTML = Object.entries(S.SUM.states).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([ab, s]) =>
+    `<tr><td>${esc(s.name)}</td><td><span class="grade ${esc(s.grade)}">${esc(s.grade)}</span></td><td><a href="${url(s.source.url)}"${ext}>${esc(s.source.name)}</a><div class="small">${esc(s.source.publisher)}</div></td><td>${esc((s.source.fiscal_years || []).join(', '))}<div class="small">${esc(s.source.fy_definition)}</div></td><td class="small">${esc(s.source.coverage_notes)}</td></tr>`).join('');
+
+  if (S.offline) {
+    $('#dlbar').innerHTML = '<button class="btn" type="button" id="dlCsv">Download full dataset (CSV)</button> <button class="btn" type="button" id="copyCsv">Copy CSV</button> <span class="small" id="copyMsg"></span>';
+    $('#catCsvBar').textContent = 'Offline mode: Excel (.xlsx) and per-category CSV files accompany the hosted dataset in site/data/.';
+    $('#dlCsv').addEventListener('click', () => {
+      const b = new Blob([makeCsvFromFull()], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ngo_state_funding.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    $('#copyCsv').addEventListener('click', async () => {
+      const ok = await safeCopy(makeCsvFromFull());
+      $('#copyMsg').textContent = ok ? 'Copied.' : 'Copy was blocked; use Download CSV instead.';
+    });
+  } else {
+    $('#catCsvBar').innerHTML = '<span>Per-category CSVs:</span> ' + CATS.map(c => `<a href="data/csv/${esc(c.key)}.csv">${esc(SHORT_CAT[c.key] || c.label)}</a>`).join(' · ');
+    $('#copyCsv').addEventListener('click', async () => {
+      try { const t = await fetch('data/ngo_state_funding.csv').then(r => r.text()); const ok = await safeCopy(t); $('#copyMsg').textContent = ok ? 'Copied.' : 'Could not copy; use Download CSV instead.'; }
+      catch (e) { $('#copyMsg').textContent = 'Could not copy; use Download CSV instead.'; }
+    });
+  }
+
+  // Feedback & Changelog dialogs
+  $('#openChangelog').addEventListener('click', () => {
+    const items = S.SUM.meta.changelog || [];
+    $('#clBody').innerHTML = items.map(x => `<div class="cl-item"><b>${esc(x.version)} · ${esc(x.date)}</b><span class="small" style="color:inherit">${esc(x.summary)}</span></div>`).join('') || '<p class="small">No entries yet.</p>';
+    $('#clDlg').showModal();
+  });
+  $('#clClose').addEventListener('click', () => $('#clDlg').close());
+
+  $('#openFeedback').addEventListener('click', () => {
+    const catL = CATS.find(c => c.key === S.cat)?.label || S.cat;
+    $('#fbState').value = `${S.SUM.states[S.st]?.name || S.st} — ${catL}`;
+    const openOrg = S.cache[S.st]?.categories?.[S.cat]?.orgs?.[S.open];
+    $('#fbOrg').value = openOrg ? openOrg.name : '';
+    $('#fbStatus').textContent = '';
+    $('#fbDlg').showModal();
+  });
+  $('#fbClose').addEventListener('click', () => $('#fbDlg').close());
+  const buildReportTxt = () => `State/Field: ${$('#fbState').value}\nOrganization: ${$('#fbOrg').value || '(general)'}\nDetails:\n${$('#fbNote').value}\nLink: ${location.href}`;
+  $('#fbCopy').addEventListener('click', () => {
+    safeCopy(buildReportTxt()).then(ok => $('#fbStatus').textContent = ok ? 'Report copied to clipboard.' : 'Select and copy the text above.');
+  });
+  const submitFeedback = async e => {
+    if (e) e.preventDefault();
+    if (!$('#fbState').value.trim() || !$('#fbNote').value.trim()) { $('#fbStatus').textContent = 'Please fill in State/field and Details.'; return; }
+    const ep = S.SUM.meta.feedback_url;
+    if (ep && !S.offline) {
+      try {
+        const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state: S.st, category: S.cat, state_label: $('#fbState').value, org: $('#fbOrg').value, details: $('#fbNote').value, url: location.href }) });
+        if (r.ok) { $('#fbStatus').textContent = 'Submitted — thank you.'; $('#fbNote').value = ''; return; }
+      } catch (err) {}
+    }
+    const mail = S.SUM.meta.feedback_email || '';
+    const subj = encodeURIComponent('Map correction: ' + $('#fbState').value);
+    const body = encodeURIComponent(buildReportTxt());
+    if (mail) { location.href = `mailto:${mail}?subject=${subj}&body=${body}`; $('#fbStatus').textContent = 'Opening email draft...'; }
+    else { safeCopy(buildReportTxt()); $('#fbStatus').textContent = 'No webhook configured yet — report text copied to clipboard so you can paste or email it.'; }
+  };
+  $('#fbForm').addEventListener('submit', submitFeedback);
+  $('#fbSubmitBtn').addEventListener('click', submitFeedback);
+
+  $('#foot').textContent = S.SUM.meta.footer || $('#foot').textContent;
+  addEventListener('hashchange', () => { fromHash(); render(); });
+};
+
+const modeHelpText = () => {
+  if (isH()) {
+    const secNote = S.sector !== 'All' ? ` Filtered to sector: ${S.sector}.` : '';
+    if (S.mode === 'revpct') return `Shading by verified FY2024–FY2026 state disbursements paid to state-specific organizations with fraud or audit findings.${secNote}`;
+    if (S.mode === 'capita') return `Shading by state-specific fraud and audit findings per 2024 U.S. Census state resident (multistate chains are segregated in the National Chains Appendix).${secNote}`;
+    return `Shading by state-specific fraud settlements, convictions, and government audit findings (multistate chains are wholly segregated in the National Chains Appendix).${secNote}`;
+  }
+  if (S.mode === 'capita') return 'Shading by listed top-recipient dollars divided by 2024 U.S. Census state population.';
+  if (S.mode === 'revpct') return 'Shading by the weighted annualized state share of Form 990 total revenue across each state’s top nonprofits.';
+  return 'Shading by total state payments or state-awarded federal sub-awards to listed top recipients (FY2024–FY2026).';
+};
+
+const renderAppendix = () => {
+  const chains = S.SUM.appendix_chains || [];
+  const hd = S.SUM.meta.hhs_dedup || {};
+  $('#appReadout').innerHTML = `
+    <div><b>${chains.length} national chains</b><span>multistate corporate chains segregated from state ledgers (${hd.appendix_rows_n || 0} state payment links)</span></div>
+    <div><b>${money(hd.appendix_flagged || 0)}</b><span>deduplicated national settlement &amp; enforcement totals (2019–2026)</span></div>
+    <div><b>${money(hd.appendix_state_money || 0)}</b><span>combined verified FY2024–FY2026 state disbursements across paying states</span></div>`;
+  $('#appList').innerHTML = chains.map((ch, idx) => `
+    <div class="appcard" data-open="${S.appOpen === idx}">
+      <button type="button" data-ai="${idx}" aria-expanded="${S.appOpen === idx}">
+        <span class="rk">${idx + 1}</span>
+        <span class="on">${esc(ch.name)}<span class="chev" aria-hidden="true">›</span><span class="sub" style="display:block;margin-top:3px">${esc(ch.sector_group || 'Medicaid & Healthcare')} · Paid by <b>${ch.state_count} ${ch.state_count === 1 ? 'state' : 'states'}</b> (${money(ch.state_money)} combined FY24–26 state $)</span></span>
+        <span class="amt">${money(ch.flagged)}<span class="subamt">national settlement $</span></span>
+      </button>
+      <div class="appdet">
+        <div class="orglinks" style="margin-top:12px">
+          ${ch.org_url ? `<a class="primary-link" href="${url(ch.org_url)}"${ext}>Org website ↗</a>` : ''}
+          <span class="small" style="margin-left:4px">${ch.state_count} paying states ($10,000+ threshold) · ${full(ch.state_money)} verified state disbursements</span>
+        </div>
+        ${ch.flagged_basis ? `<div class="flagbox"><span class="flbl">National settlement &amp; enforcement summary</span>${esc(ch.flagged_basis)}</div>` : ''}
+        <h4>Documented multistate settlements &amp; findings</h4>
+        <ul class="fnd">${(ch.findings || []).map(f => `<li>${fChips(f).map(chipHTML).join('')}${esc(f.date || '')} · ${esc(f.source_type || '')}${f.amount ? ' · ' + full(f.amount) : ''}<br>${esc(f.summary)} <a class="s" href="${url(f.url)}"${ext}>Source ↗</a>${archLink(f.url, f.archive_url)}</li>`).join('')}</ul>
+        <h4>Verified FY2024–FY2026 state disbursements (${ch.state_count} states)</h4>
+        <div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Entity / subsidiary</th><th>Years</th><th>Verified state $</th></tr></thead><tbody>
+          ${(ch.states || []).map(st => `<tr><td><b>${esc(st.sn)}</b></td><td>${esc(st.name)}${st.url ? ` <a class="s" href="${url(st.url)}"${ext}>Record ↗</a>` : ''}</td><td class="small">${esc(st.years || 'FY2024–2026')}</td><td class="n">${full(st.state_money)}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>
+    </div>`).join('') || '<p class="empty">No multistate chains segregated.</p>';
+};
+
+const render = async () => {
+  document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.cat));
+  const appOn = isApp();
+  if (!appOn) S.lastMapCat = S.cat;
+  document.querySelectorAll('#siteTabs button[data-site-tab]').forEach(b => {
+    const active = (b.dataset.siteTab === 'appendix' && appOn) || (b.dataset.siteTab === 'map' && !appOn);
+    if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  $('nav.bar').style.display = appOn ? 'none' : '';
+  $('#mapSection').style.display = appOn ? 'none' : '';
+  $('#natSection').style.display = appOn ? 'none' : '';
+  $('#appendixView').classList.toggle('open', appOn);
+  if (appOn) {
+    renderAppendix();
+    toHash();
+    applyAllCopyDiffs();
+    renderPins();
+    return;
+  }
+
+  $('#sectorBar').classList.toggle('open', isH());
+  if (isH()) {
+    $('#sectorBar').querySelectorAll('button[data-sec]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sec === S.sector));
+  }
+
+  const totBtn = $('#mapmodes button[data-m="total"]');
+  const revBtn = $('#mapmodes button[data-m="revpct"]');
+  const capBtn = $('#mapmodes button[data-m="capita"]');
+  if (totBtn) totBtn.textContent = isH() ? 'State fraud & audit findings $' : 'Total $';
+  if (revBtn) {
+    revBtn.disabled = false;
+    revBtn.textContent = isH() ? 'Recent state payments $' : '% of nonprofit revenue';
+  }
+  if (capBtn) capBtn.textContent = isH() ? 'Fraud $ / resident' : '$ per resident';
+  document.querySelectorAll('#mapmodes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
+  $('#mapModeHelp').textContent = modeHelpText();
+  $('#pick').value = S.st;
+
+  const B = bins();
+  document.querySelectorAll('[data-s]').forEach(p => { p.style.fill = fillFor(p.dataset.s, B); p.classList.toggle('sel', p.dataset.s === S.st); });
+  const lab = ['None found', ...[0, 1, 2, 3, 4].map(i => i === 0 ? '≤ ' + fmtMetric(B[0]) : i === 4 ? '> ' + fmtMetric(B[3]) : fmtMetric(B[i - 1]) + '–' + fmtMetric(B[i]))];
+  const legTitle = isH()
+    ? (S.mode === 'revpct' ? 'Verified state payments to local fraud/audit recipients (FY2024–26):' : S.mode === 'capita' ? 'State-specific fraud & audit findings per resident (2019–26):' : 'State-specific fraud & audit findings (2019–26, chains in Appendix):')
+    : (S.mode === 'capita' ? 'Paid to listed top recipients per state resident:' : S.mode === 'revpct' ? 'Weighted annualized state share of top nonprofits’ Form 990 revenue:' : 'Paid to listed recipients over three fiscal years:');
+  $('#legend').innerHTML = `<span>${legTitle}</span>` + lab.map((l, i) => `<span><i style="background:${i ? `var(--b${i})` : 'var(--land)'};border:1px solid var(--rule)"></i>${esc(l)}</span>`).join('') + `<span><i style="background:repeating-linear-gradient(45deg,var(--land) 0 3px,var(--hatch) 3px 5px)"></i>No usable payment data</span>`;
+
+  renderReadout();
+  renderNat();
+  toHash();
+  await renderLedger();
+  applyAllCopyDiffs();
+  renderPins();
+};
+
+const TIER = { T1: 'Court', T2: 'Settlement', T3: 'Audit finding', T4: 'Administrative action', T5: 'Alleged' };
+const isCounted = f => (f.tier === 'T4' || f.tier === 'T5') && (f.counted ?? !!f.government_action);
+const fChips = f => [{ cls: f.tier, t: (TIER[f.tier] || f.tier) + (isCounted(f) ? ' (counted)' : '') }, ...(f.multi_state ? [{ cls: 'flag', t: 'Covers several states' }] : [])];
+const chipHTML = c => `<span class="chip ${esc(c.cls)}">${esc(c.t)}</span>`;
+const BUCKETLISTS = [
+  ['enforcement', 'Fraud enforcement, convictions & settlements'],
+  ['audit_risk', 'Audit failures & questioned costs']
+];
+const STD_FY = ['FY2024', 'FY2025', 'FY2026'];
+const fyNotice = s => { const y = s.source.fiscal_years || []; if (y.join() === STD_FY.join()) return '';
+  let t = `This state's payment data cover ${y.join(', ')}, not the usual FY2024–FY2026.`;
+  if (y.every(v => /^FY\d{4}$/.test(v)) && !y.includes('FY2026')) t += ' FY2026 has not been published yet.';
+  if (y.some(v => /^FY(2023|2022)$/.test(v))) t += ' Figures may include FY2023.';
+  return t; };
+const winChip = o => { if (!o.window_note) return ''; const m = o.window_note.match(/FY(\d{4})\s*[–-]\s*(?:FY)?(\d{2,4})/); return `<span class="chip win">${m ? 'FY' + m[1] + '–' + m[2].slice(-2) : 'Different years'}</span>`; };
+const basisTag = b => { b = String(b || ''); const m = b.match(/^(Identity\/mission|Major part of its work|Muslim-led|Muslim-majority community served(?::\s*[^.;]+)?)/); return m ? m[1].replace(/:$/, '') : ''; };
+
+const renderReadout = () => {
+  const all = Object.entries(S.SUM.states);
+  let n = 0, tot = 0, repTot = 0;
+  for (const [, s] of all) { const st = s.stats[S.cat]; if (st?.n) n++; tot += st?.total || 0; repTot += st?.repeat_n || 0; }
+  const useStateTop = isH() && S.mode === 'revpct' && (S.SUM.nat_state || []).length;
+  const top = useStateTop ? S.SUM.nat_state[0] : (S.SUM.nat[S.cat] || [])[0];
+  let midHTML = '';
+  if (isH() && S.SUM.meta.hhs_dedup) {
+    const hd = S.SUM.meta.hhs_dedup;
+    const loc = hd.local_only ?? hd.unique_national;
+    midHTML = `<div><b>${money(loc)}</b><span>state-specific fraud &amp; audit findings (${hd.enforcement_n || 0} enforcement · ${hd.audit_risk_n || 0} audit · ${hd.still_funded_n || 0} still funded after finding)</span><button type="button" class="dedup-btn" id="openAppendixKpi">Open National Chains Appendix (${hd.appendix_chains_n || 0} chains · ${money(hd.appendix_flagged || 0)}) →</button></div>`;
+  } else {
+    midHTML = `<div><b>${money(tot)}</b><span>paid or awarded by state agencies to the organizations listed, three fiscal years</span></div>`;
+  }
+  const firstDesc = isH()
+    ? `states and DC with documented fraud or audit findings${repTot ? ' (' + repTot + ' repeat-pattern orgs across both lists)' : ''}`
+    : 'states and DC with at least one qualifying recipient';
+  $('#readout').innerHTML = `<div><b>${n} of ${all.length}</b><span>${firstDesc}</span></div>
+   ${midHTML}
+   <div><b title="${esc(top ? top.name : '')}">${top ? money(top.amount) : '—'}</b><span>${top ? (useStateTop ? 'largest recent state $: ' : (isH() ? 'largest state-specific case: ' : 'largest: ')) + esc(top.name) + ', ' + esc(top.sn) : ''}</span></div>`;
+};
+
+const f990Box = o => {
+  const f = o.f990; if (!f || (!f.total_revenue && !f.top_exec_comp && !f.net_assets)) return '';
+  const pctVal = o.state_rev_pct != null ? o.state_rev_pct : f.gov_grants_pct;
+  const meterW = pctVal != null ? Math.min(100, Math.max(2, Math.round(pctVal))) : 0;
+  const govW = f.gov_grants_pct != null ? Math.min(100, Math.max(2, Math.round(f.gov_grants_pct))) : 0;
+  return `<h4>Form 990 financial snapshot${f.tax_year ? ' (' + esc(f.tax_year) + ')' : ''}</h4>
+  <div class="f990grid">
+   <div><b>${f.total_revenue != null ? money(f.total_revenue) : '—'}</b><span>Total revenue (${esc(f.source || 'IRS 990')})</span></div>
+   <div>
+    <b>${o.state_rev_pct != null ? pctFmt(o.state_rev_pct) : (f.gov_grants_pct != null ? pctFmt(f.gov_grants_pct) : '—')}</b>
+    ${pctVal != null ? `<div class="meter" title="${pctFmt(pctVal)}"><i class="${pctVal >= 50 ? 'high' : ''}" style="width:${meterW}%"></i></div>` : ''}
+    <span>${o.state_rev_pct != null ? 'Annualized state $ ÷ 990 revenue' : 'All government grants ÷ 990 revenue'}</span>
+    ${o.state_rev_pct != null && f.gov_grants_pct != null ? `<div class="meter" title="All government grants: ${pctFmt(f.gov_grants_pct)}"><i style="width:${govW}%"></i></div><span>All gov grants share: ${pctFmt(f.gov_grants_pct)}</span>` : ''}
+   </div>
+   <div><b>${f.top_exec_comp != null ? money(f.top_exec_comp) : '—'}</b><span>Highest officer comp${f.top_exec_title ? ' (' + esc(f.top_exec_title) + ')' : ''}</span></div>
+   <div><b>${f.net_assets != null ? money(f.net_assets) : '—'}</b><span>Year-end net assets</span></div>
+  </div>`;
+};
+
+const orgQuickLinks = (o, isHhs) => {
+  const parts = [];
+  const mainUrl = o.org_url || (o.f990?.filing_url) || o.irs_url || o.qualification?.url || o.findings?.[0]?.url;
+  const mainLbl = o.org_url_label || (o.org_url ? 'Org website' : 'Primary record');
+  if (mainUrl && /^https?:\/\//.test(mainUrl)) {
+    parts.push(`<a class="primary-link" href="${url(mainUrl)}"${ext}>${esc(mainLbl)} ↗</a>`);
+  }
+  const f9Url = o.f990?.filing_url || o.irs_url;
+  if (f9Url && f9Url !== mainUrl && /^https?:\/\//.test(f9Url)) {
+    parts.push(`<a href="${url(f9Url)}"${ext}>IRS Form 990 ↗</a>`);
+  }
+  const recUrl = isHhs ? (o.state_hhs_money?.url || o.payment_source_url) : o.payment_source_url;
+  if (recUrl && recUrl !== mainUrl && /^https?:\/\//.test(recUrl)) {
+    parts.push(`<a href="${url(recUrl)}"${ext}>State record ↗</a>`);
+  }
+  if (o.entity_key && S.SUM.entities?.[o.entity_key]) {
+    const ent = S.SUM.entities[o.entity_key];
+    const lbl = ent.n_states > 1
+      ? `Appears in ${ent.n_states} states (${ent.appearances.length}×) ↗`
+      : `Appears in ${ent.n_cats} tabs ↗`;
+    parts.push(`<button type="button" class="ent-pill" data-ep="${esc(o.entity_key)}">${esc(lbl)}</button>`);
+  }
+  return parts.length ? `<div class="orglinks">${parts.join('')}</div>` : '';
+};
+
+const stateOverviewStrip = ab => {
+  const sumSt = S.SUM.states[ab]; if (!sumSt) return '';
+  const vals = CATS.map(c => {
+    const st = sumSt.stats[c.key] || {};
+    const v = c.key === 'hhs' ? (st.local_flagged || st.total || 0) : (st.total || 0);
+    return { key: c.key, label: SHORT_CAT[c.key] || c.label, v, n: st.n || 0, isLocal: c.key === 'hhs' && (st.local_flagged || 0) > 0 };
+  });
+  const mx = Math.max(1, ...vals.map(x => x.v));
+  return `<div class="ststrip" aria-label="State overview across all twelve fields">${vals.map(x => {
+    const w = x.v > 0 ? Math.max(8, Math.round(Math.log10(x.v + 10) / Math.log10(mx + 10) * 100)) : 0;
+    return `<button type="button" class="sttile" data-tile-cat="${esc(x.key)}" aria-current="${x.key === S.cat}" title="Switch to ${esc(x.label)} for ${esc(sumSt.name)}">
+      <span class="stl">${esc(x.label)} (${x.n})</span>
+      <span class="stv">${x.v > 0 ? money(x.v) : '—'}</span>
+      <span class="stbar"><i style="width:${w}%"></i></span>
+    </button>`;
+  }).join('')}</div>`;
+};
+
+const renderLedger = async () => {
+  const req = ++S.req;
+  const el = $('#ledger'), cat = CATS.find(c => c.key === S.cat);
+  let s;
+  try { s = await getState(S.st); } catch (e) { if (req === S.req) el.innerHTML = `<p class="empty">Could not load ${esc(S.st)}.</p>`; return; }
+  if (req !== S.req) return;
+  const c = s.categories[S.cat] || { orgs: [], note: '', runners_up: [] };
+  const allOrgs = c.orgs || [];
+  const visibleOrgs = (!isH() && !S.showAll && allOrgs.length > 3) ? allOrgs.slice(0, 3) : allOrgs;
+  const tot = allOrgs.reduce((a, o) => a + (+o.amount || 0), 0);
+  const rk = S.SUM.states[S.st]?.ranks?.[S.cat];
+
+  let bodyHTML = '';
+  if (isH()) {
+    const filtered = S.sector === 'All'
+      ? allOrgs.map((o, i) => [o, i])
+      : allOrgs.map((o, i) => [o, i]).filter(([o]) => (o.sector_group || 'Medicaid & Healthcare') === S.sector);
+    if (!filtered.length) {
+      bodyHTML = `<p class="empty">No ${esc(S.sector)} fraud or audit entries listed in ${esc(s.name)}.</p>`;
+    } else {
+      bodyHTML = BUCKETLISTS.map(([k, t]) => {
+        const g = filtered.filter(([o]) => (o.fraud_bucket || 'audit_risk') === k);
+        return `<h3 class="listh">${esc(t)} (${g.length})</h3>` + (g.length ? g.map(([o, i], r) => hhsHTML(o, i, r + 1)).join('') : `<p class="empty">None listed in this bucket${S.sector !== 'All' ? ' for ' + esc(S.sector) : ''}.</p>`);
+      }).join('');
+    }
+  } else if (visibleOrgs.length) {
+    bodyHTML = visibleOrgs.map((o, i) => orgHTML(o, i)).join('');
+    if (!isH() && allOrgs.length > 3) {
+      bodyHTML += `<button type="button" class="btn sm morebtn" data-more="1">${S.showAll ? 'Show top 3 only' : `Show #4–#${allOrgs.length} (${allOrgs.length - 3} more)`}</button>`;
+    }
+  } else {
+    bodyHTML = `<p class="empty">No qualifying organization found in this state's payment data.</p>`;
+  }
+
+  el.innerHTML = `<div class="lhead"><h2>${esc(s.name)}</h2><div class="lhead-meta">${rk ? `<span class="rankbadge" title="National rank in ${esc(cat.label)}">#${rk} of 51</span>` : ''}${s.last_verified ? `<span class="small">Verified ${esc(s.last_verified)}</span>` : ''}<span class="grade ${esc(s.grade)}" title="Data coverage grade">Coverage ${esc(s.grade)}</span></div></div>
+  ${stateOverviewStrip(S.st)}
+  ${fyNotice(s) ? `<p class="warnbox" role="note">${esc(fyNotice(s))}</p>` : ''}
+  <p class="src">${esc(cat.label)} · ${esc(fyl(s.source.fiscal_years))} · <a href="${url(s.source.url)}"${ext}>${esc(s.source.name)}</a></p>
+  ${bodyHTML}
+  ${c.note ? `<p class="note" data-rv-scope="state_note" data-rv-st="${esc(S.st)}" data-rv-cat="${esc(S.cat)}" data-rv-field="note">${esc(c.note)}</p>` : ''}
+  ${allOrgs.length && !isH() ? `<p class="small" style="margin-top:12px">Top ${allOrgs.length} combined: ${full(tot)}${s.pop ? ' · ' + capitaFmt(tot / s.pop) + ' per resident' : ''}</p>` : ''}
+  ${isH() && (s.hhs_program_findings || []).length ? `<div class="prog"><h3>Program-level findings in ${esc(s.name)}</h3><ul class="fnd">${s.hhs_program_findings.map((f, fi) => `<li><b>${esc(f.program)}</b>${f.amount ? ' · ' + money(f.amount) : ''} · ${esc(f.source)} ${esc(f.date || '')}<br><span data-rv-scope="prog" data-rv-st="${esc(S.st)}" data-rv-cat="hhs" data-rv-i="${fi}" data-rv-field="hhs_program_findings[${fi}].summary">${esc(f.summary)}</span> <a class="s" href="${url(f.url)}"${ext}>Source ↗</a>${archLink(f.url)}</li>`).join('')}</ul></div>` : ''}`;
+  applyAllCopyDiffs();
+  renderPins();
+};
+
+const isFill = o => /^(not a nonprofit|for-profit)/i.test(o.entity_type || '');
+const fillTag = o => /(?<!not-)for-profit/i.test(o.entity_type || '') ? 'For-profit' : 'Not a nonprofit';
+const rvAttr = (o, i, field) => `data-rv-scope="org" data-rv-st="${esc(S.st)}" data-rv-cat="${esc(S.cat)}" data-rv-i="${i}" data-rv-org="${esc(o.name)}" data-rv-ein="${esc(o.ein || '')}" data-rv-field="${esc(field)}"`;
+
+const hhsHTML = (o, i, rank) => {
+  const sm = o.state_hhs_money || {};
+  const nInc = o.incident_count || (o.findings || []).length || 1;
+  const isRep = nInc >= 2;
+  const chips = []; (o.findings || []).forEach(f => fChips(f).forEach(c => { if (!chips.some(x => x.t === c.t)) chips.push(c); }));
+  const amtHTML = `${o.flagged_amount ? money(o.flagged_amount) : '—'}<span class="subamt">flagged${sm.amount ? ' · ' + money(sm.amount) + ' state $' : ''}</span>`;
+  return `<div class="org" data-open="${S.open === i}" data-org-idx="${i}">
+  <button type="button" data-i="${i}" aria-expanded="${S.open === i}">
+   <span class="rk">${rank || i + 1}</span><span class="on"><span ${rvAttr(o, i, 'name')}>${esc(o.name)}</span><span class="chev" aria-hidden="true">›</span></span><span class="amt">${amtHTML}</span>
+   <span class="sub">${esc(o.city)}${o.sector_group ? ' · ' + esc(o.sector_group) : (o.sector ? ' · ' + esc(o.sector) : '')} · ${nInc} ${nInc === 1 ? 'incident' : 'incidents'}</span>
+   <span class="sub">${isRep ? `<span class="chip flag">Repeat pattern (${nInc} incidents)</span>` : '<span class="chip">Single incident</span>'}${o.still_funded_after ? `<span class="chip still">Still funded after ${esc(o.earliest_finding_year || '')} finding</span>` : ''}${o.small_state_payment ? '<span class="chip warn">Small non-Medicaid checkbook $ (Medicaid claims masked/terminated)</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${winChip(o)}${chips.map(chipHTML).join('')}</span>
+  </button>
+  <div class="detail">
+   ${orgQuickLinks(o, true)}
+   <div class="flagbox"><span class="flbl">Why it's flagged</span><span ${rvAttr(o, i, 'flagged_basis')}>${esc(o.flagged_basis)}</span></div>
+   <div class="splitbox">
+    <div><b>${o.flagged_amount ? full(o.flagged_amount) : '—'}</b><span>Fraud &amp; audit findings (2019–2026) · ${nInc} ${nInc === 1 ? 'incident' : 'incidents'}</span></div>
+    <div><b>${sm.amount ? full(sm.amount) : 'Unlisted'}</b><span>Verified state payments${sm.years ? ' · ' + esc(sm.years) : ''}${sm.url ? ` <a href="${url(sm.url)}"${ext}>record ↗</a>` : ''}</span></div>
+   </div>
+   ${o.window_note ? `<p class="small" style="margin:6px 0 0"><b>Years covered:</b> ${esc(o.window_note)}</p>` : ''}
+   <h4>Documented findings</h4>
+   <ul class="fnd">${(o.findings || []).map((f, fi) => `<li>${fChips(f).map(chipHTML).join('')}${esc(f.date || '')} · ${esc(f.source_type || '')}${f.amount ? ' · ' + full(f.amount) : ''}<br><span ${rvAttr(o, i, `findings[${fi}].summary`)}>${esc(f.summary)}</span> <a class="s" href="${url(f.url)}"${ext}>Source ↗</a>${archLink(f.url, f.archive_url)}</li>`).join('')}</ul>
+   ${f990Box(o)}
+   <h4>What the organization does</h4>
+   <ul>${(o.examples || []).map((e, ei) => `<li><span ${rvAttr(o, i, `examples[${ei}].text`)}>${esc(e.text)}</span> <a class="s" href="${url(e.url)}"${ext}>Source ↗</a>${archLink(e.url, e.archive_url)}</li>`).join('')}</ul>
+   <h4>Why it is listed here</h4>
+   <p style="margin:0"><span ${rvAttr(o, i, 'qualification.evidence')}>${esc(o.qualification?.basis)}. ${esc(o.qualification?.evidence)}</span> <a class="s" href="${url(o.qualification?.url)}"${ext}>Source ↗</a>${archLink(o.qualification?.url, o.qualification?.archive_url)}</p>
+   <h4>Records</h4>
+   <p class="small" style="margin:0">${o.entity_type ? `${esc(o.entity_type)} <a href="${url(o.entity_url)}"${ext}>Record ↗</a>${o.irs_url ? ' · ' : ''}` : ''}${o.irs_url ? `<a href="${url(o.irs_url)}"${ext}>IRS / Nonprofit Explorer record ↗</a>` : ''}${o.ein ? ' · EIN ' + esc(fmtEin(o.ein)) : ''}</p>
+  </div></div>`;
+};
+
+const srcLine = o => {
+  const sa = o.subaward, cb = o.checkbook_amount;
+  if (o.amount_source === 'subaward') return `<p class="small" style="margin:4px 0 0">Counted from federal funds this state's agencies awarded to the organization (state-reported sub-awards; award amounts, not confirmed payments${sa?.n_awards ? ', ' + sa.n_awards + (sa.n_awards === 1 ? ' award' : ' awards') : ''}). ${cb ? 'The state checkbook shows ' + money(cb) + '; the larger figure is used and the two are never added.' : 'No matching checkbook payments were found.'}</p>`;
+  if (sa?.amount) return `<p class="small" style="margin:4px 0 0">State-reported sub-awards to this organization total ${money(sa.amount)} <a href="${url(sa.url)}"${ext}>↗</a>; the larger state figure (described above) is used and the two are never added.</p>`;
+  return '';
+};
+
+const LIT_META = {
+  industry: { cls: 'lit-ind', chip: 'Sues industry', badge: 'Industry' },
+  state: { cls: 'lit-st', chip: 'Sues state gov', badge: 'State/local gov' },
+  federal: { cls: 'lit-fed', chip: 'Sues federal gov', badge: 'Federal gov' }
+};
+const litChips = o => (o.litigation?.targets || []).map(t => {
+  const m = LIT_META[t]; return m ? `<span class="chip ${m.cls}">${m.chip}</span>` : '';
+}).join('');
+const litBox = o => {
+  const lit = o.litigation; if (!lit || !(lit.cases || []).length) return '';
+  return `<div class="litbox"><h4>Federal lawsuits filed as plaintiff (${lit.count} documented, 2019–2026)</h4>
+  <ul class="litlist">${lit.cases.map(c => {
+    const m = LIT_META[c.target] || { cls: '', badge: c.target };
+    return `<li><span class="chip ${m.cls}" style="margin:0 6px 0 0">${esc(m.badge)}</span><b>${esc(c.case_name)}</b><br><span class="small">${esc(c.court)}${c.date_filed ? ' · filed ' + esc(c.date_filed) : ''}${c.docket_number ? ' · No. ' + esc(c.docket_number) : ''}${c.cause ? ' · ' + esc(c.cause) : ''}</span> <a class="s" href="${url(c.url)}"${ext}>CourtListener docket ↗</a></li>`;
+  }).join('')}</ul></div>`;
+};
+
+const orgHTML = (o, i) => {
+  if (isH()) return hhsHTML(o, i);
+  const tag = basisTag(o.qualification?.basis), comps = o.amount_components || [], ot = o.other_transactions || [];
+  const fy = Object.entries(o.amount_by_fy || {}), mx = Math.max(1, ...fy.map(([, v]) => +v || 0));
+  const ag = (o.paying_agencies || []).slice(0, 4);
+  const pi = o.program_isolated;
+  const hasLit = !!(o.litigation?.targets?.length);
+  return `<div class="org" data-open="${S.open === i}" data-org-idx="${i}">
+  <button type="button" data-i="${i}" aria-expanded="${S.open === i}">
+   <span class="rk">${i + 1}</span><span class="on"><span ${rvAttr(o, i, 'name')}>${esc(o.name)}</span><span class="chev" aria-hidden="true">›</span></span><span class="amt">${money(o.amount)}</span>
+   <span class="sub">${esc(o.city)}${ag[0] ? (o.amount_source === 'subaward' ? ' · awarded mainly by ' : ' · paid mainly by ') + esc(ag[0].agency) : ''}${o.state_rev_pct != null ? ' · ~' + pctFmt(o.state_rev_pct) + '/yr of 990 rev' : ''}${tag || o.amount_source === 'subaward' || isFill(o) || o.window_note || hasLit ? '<br>' : ''}${winChip(o)}${litChips(o)}${tag ? `<span class="chip">${esc(tag)}</span>` : ''}${o.amount_source === 'subaward' ? '<span class="chip">Sub-award records</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${ot.some(t => /overpay/i.test(t.flag || '') || (t.premium_pct || 0) > 25) ? '<span class="chip flag">Possible property overpayment</span>' : ''}</span>
+   ${fy.length ? `<span class="fytrend" aria-label="Payments by fiscal year">${fy.map(([k, v]) => `<span class="fycol"><span class="fybar"><i style="width:${Math.max(4, Math.round((+v || 0) / mx * 100))}%"></i></span>${esc(k.replace('FY','\''))} ${money(v)}</span>`).join('')}</span>` : ''}
+  </button>
+  <div class="detail">
+   ${orgQuickLinks(o, false)}
+   <div class="flagbox"><span class="flbl">Why it's flagged in this field</span><span ${rvAttr(o, i, 'qualification.evidence')}>${esc(o.qualification?.basis)}. ${esc(o.qualification?.evidence)}</span> <a class="s" href="${url(o.qualification?.url)}"${ext}>Source ↗</a>${archLink(o.qualification?.url, o.qualification?.archive_url)}</div>
+   <h4>Documented programs &amp; activities</h4>
+   <ul>${(o.examples || []).map((e, ei) => `<li><span ${rvAttr(o, i, `examples[${ei}].text`)}>${esc(e.text)}</span> <a class="s" href="${url(e.url)}"${ext}>Source ↗</a>${archLink(e.url, e.archive_url)}</li>`).join('')}</ul>
+   ${litBox(o)}
+   <h4>State funding breakdown</h4>
+   ${o.window_note ? `<p class="small" style="margin:0 0 4px"><b>Years covered:</b> ${esc(o.window_note)}</p>` : ''}
+   ${pi ? `<div class="splitbox"><div><b>${full(o.amount)}</b><span>Organization-wide counted state total</span></div><div><b>${full(pi.amount)}</b><span>${esc(pi.label)} (not added)</span></div></div>` : ''}
+   <p style="margin:0">${full(o.amount)} — <span ${rvAttr(o, i, 'amount_basis')}>${esc(o.amount_basis)}</span>.</p>
+   <p class="small" style="margin:4px 0 0">${fy.map(([k, v]) => `${esc(k)}: ${full(v)}`).join(' · ')}</p>
+   ${comps.length > 1 ? `<p class="small" style="margin:4px 0 0">Made up of: ${comps.map(x => `${esc(x.source)} ${money(x.amount)}${x.url ? ` <a href="${url(x.url)}"${ext}>↗</a>` : ''}`).join('; ')}</p>` : ''}
+   ${ot.length ? `<p class="small" style="margin:4px 0 0">Other state transactions (not counted): ${ot.map(t => `${esc(t.type)} ${t.date ? esc(t.date) + ' ' : ''}${money(t.amount)}${t.assessed_value ? ' vs assessed ' + money(t.assessed_value) + (t.premium_pct != null ? ' (' + Math.round(t.premium_pct) + '% ' + (t.premium_pct >= 0 ? 'above' : 'below') + ')' : '') : ''}${t.url ? ` <a href="${url(t.url)}"${ext}>↗</a>` : ''}`).join('; ')}</p>` : ''}
+   ${ag.length ? `<p class="small" style="margin:4px 0 0">Paid by: ${ag.map(a => `${esc(a.agency)} (${money(a.amount)})`).join('; ')}</p>` : ''}
+   <p class="small" style="margin:4px 0 0"><a href="${url(o.payment_source_url)}"${ext}>${o.amount_source === 'subaward' ? 'Sub-award record on USAspending' : 'State record'} ↗</a>${archLink(o.payment_source_url, o.payment_archive_url)} — ${esc(o.payment_source_how)}</p>
+   ${srcLine(o)}
+   ${o.query_recipe ? `<details class="recipe"><summary>How to reproduce this figure</summary><p class="small" style="margin:6px 0 0;color:inherit">${esc(o.query_recipe)}</p></details>` : ''}
+   ${f990Box(o)}
+   <h4>Records</h4>
+   <p class="small" style="margin:0">${o.entity_type ? `${esc(o.entity_type)} <a href="${url(o.entity_url)}"${ext}>Record ↗</a>${o.irs_url ? ' · ' : ''}` : ''}${o.irs_url ? `<a href="${url(o.irs_url)}"${ext}>IRS / Nonprofit Explorer record ↗</a>` : ''}${o.ein ? ' · EIN ' + esc(fmtEin(o.ein)) : ''}${o.vendor_names?.length ? ' · Listed in the checkbook as: ' + o.vendor_names.map(esc).join('; ') : ''}</p>
+  </div></div>`;
+};
+
+const renderNat = () => {
+  const cat = CATS.find(c => c.key === S.cat);
+  const nt = $('#natToggle');
+  if (nt) {
+    nt.style.display = isH() ? 'flex' : 'none';
+    nt.querySelectorAll('button[data-nm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nm === S.natHhs));
+  }
+  const byState = isH() && S.natHhs === 'state' && (S.SUM.nat_state || []).length;
+  const ths = $('#natTable thead tr').children;
+  ths[2].textContent = 'State';
+  ths[3].textContent = byState ? 'Recent state payments $' : (isH() ? 'State fraud & audits $' : 'Total');
+  const rows = byState ? S.SUM.nat_state : (S.SUM.nat[S.cat] || []);
+  $('#natT').textContent = byState
+    ? 'Largest recent state payments to flagged local recipients'
+    : (isH() ? 'Largest state-specific fraud & audit findings' : `Largest recipients, all states: ${cat.label}`);
+  $('#natS').textContent = byState
+    ? 'Ten largest verified FY2024–FY2026 state disbursements to state-specific organizations with fraud or audit findings (multistate corporate chains are listed separately in the National Chains Appendix). Click any organization to jump to its state card.'
+    : (isH() ? 'Ten largest single-state fraud settlements, convictions, and government audit findings (multistate corporate chains are wholly segregated in the National Chains Appendix). Click any organization to jump to its state card.' : 'Ten largest single-state totals among the organizations listed on the map. Click any organization to jump directly to its state card.');
+  $('#natTable tbody').innerHTML = rows.map((o, i) => {
+    let sub = '';
+    if (byState) {
+      const parts = [];
+      if (o.incidents) parts.push(`${o.incidents} ${o.incidents === 1 ? 'incident' : 'incidents'}`);
+      if (o.flagged) parts.push(`${money(o.flagged)} flagged`);
+      if (o.sector) parts.push(o.sector);
+      if (parts.length) sub = `<div class="small">${esc(parts.join(' · '))}</div>`;
+    } else if (isH()) {
+      const parts = [];
+      if (o.incidents) parts.push(`${o.incidents} ${o.incidents === 1 ? 'incident' : 'incidents'}`);
+      if (o.state_money) parts.push(`${money(o.state_money)} state $`);
+      if (o.sector) parts.push(o.sector);
+      if (parts.length) sub = `<div class="small">${esc(parts.join(' · '))}</div>`;
+    }
+    return `<tr><td>${i + 1}</td><td><a href="#${esc(o.ab.toLowerCase())}-${esc(S.cat)}-${o.i}" data-st="${esc(o.ab)}" data-c="${esc(S.cat)}" data-i="${o.i}">${esc(o.name)}</a>${sub}</td><td>${esc(o.sn)}</td><td class="n">${full(o.amount)}</td></tr>`;
+  }).join('') || `<tr><td colspan="4">None yet.</td></tr>`;
+};
+
+/* =========================================================================
+   INLINE VISUAL FEEDBACK & COPY-EDITING OVERLAY (Markup.io + Google Docs)
+   100% sandbox-safe: try/catch localStorage, execCommand + modal fallback
+   ========================================================================= */
+const RV = { active: false, tool: 'browse', filter: 'all', edits: [], pins: [], editingId: null, pendingTarget: null, pendingPin: null };
+const RV_STORE_KEY = 'ngo_map_review_v8';
+
+const saveReviewState = () => {
+  try { localStorage.setItem(RV_STORE_KEY, JSON.stringify({ edits: RV.edits, pins: RV.pins })); } catch (e) {}
+  syncReviewCounts();
+};
+const loadReviewState = () => {
+  try {
+    const raw = localStorage.getItem(RV_STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.edits)) RV.edits = parsed.edits;
+      if (Array.isArray(parsed.pins)) RV.pins = parsed.pins;
+    }
+  } catch (e) {}
+};
+const syncReviewCounts = () => {
+  const n = RV.edits.length + RV.pins.length;
+  $('#rvBarCount').textContent = n;
+  $('#rvDrawerCount').textContent = n;
+  const topB = $('#rvTopCount');
+  if (topB) { topB.textContent = n; topB.style.display = n > 0 ? 'inline-flex' : 'none'; }
+  renderReviewQueue();
+};
+
+const cssPathFor = el => {
+  if (!el || el === document.body) return 'body';
+  if (el.id) return '#' + el.id;
+  const parts = [];
+  let cur = el, depth = 0;
+  while (cur && cur.nodeType === 1 && cur !== document.body && depth < 5) {
+    let seg = cur.tagName.toLowerCase();
+    if (cur.id) { parts.unshift('#' + cur.id); break; }
+    if (cur.dataset?.s) seg += `[data-s="${cur.dataset.s}"]`;
+    else if (cur.dataset?.rvField) seg += `[data-rv-field="${cur.dataset.rvField}"]`;
+    else if (cur.dataset?.orgIdx !== undefined) seg += `[data-org-idx="${cur.dataset.orgIdx}"]`;
+    else if (cur.className && typeof cur.className === 'string') {
+      const cls = cur.className.trim().split(/\s+/).filter(c => !c.startsWith('rv-'))[0];
+      if (cls) seg += '.' + cls;
+    }
+    parts.unshift(seg);
+    cur = cur.parentElement;
+    depth++;
+  }
+  return parts.join(' > ');
+};
+
+const targetKeyForEl = el => {
+  const ds = el.dataset || {};
+  return [ds.rvScope || 'el', ds.rvSt || '', ds.rvCat || '', ds.rvI ?? '', ds.rvField || cssPathFor(el)].join('|');
+};
+
+const applyAllCopyDiffs = () => {
+  document.querySelectorAll('[data-rv-field]').forEach(el => {
+    const key = targetKeyForEl(el);
+    const ed = RV.edits.find(x => x.key === key);
+    if (!el.dataset.rvOrig) el.dataset.rvOrig = el.textContent;
+    if (ed) {
+      el.innerHTML = `<span class="rv-diff"><del class="rv-del">${esc(ed.original_text)}</del> <ins class="rv-ins">${esc(ed.suggested_text)}</ins><span class="rv-tag-pill">edited</span></span>`;
+    } else if (el.querySelector('.rv-diff')) {
+      el.textContent = el.dataset.rvOrig;
+    }
+  });
+};
+
+const setReviewTool = tool => {
+  RV.tool = tool;
+  document.body.classList.toggle('rv-mode-copy', RV.active && tool === 'copy');
+  document.body.classList.toggle('rv-mode-pin', RV.active && tool === 'pin');
+  document.querySelectorAll('#rvBar button[data-rv-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rvTool === tool));
+};
+
+const toggleReviewMode = force => {
+  RV.active = force !== undefined ? !!force : !RV.active;
+  document.documentElement.dataset.reviewActive = RV.active ? '1' : '0';
+  $('#reviewToggleBtn').classList.toggle('on', RV.active);
+  $('#reviewToggleBtn').setAttribute('aria-pressed', RV.active);
+  $('#rvBar').classList.toggle('open', RV.active);
+  if (RV.active) {
+    if (RV.tool === 'browse') setReviewTool('copy');
+    else setReviewTool(RV.tool);
+  } else {
+    setReviewTool('browse');
+    $('#rvDrawer').classList.remove('open');
+    document.body.classList.remove('rv-drawer-open');
+  }
+  renderPins();
+};
+
+const renderPins = () => {
+  const layer = $('#rvPinLayer');
+  if (!layer) return;
+  if (!RV.active && !RV.pins.length) { layer.innerHTML = ''; return; }
+  if (!RV.active) { layer.innerHTML = ''; return; }
+  const out = [];
+  RV.pins.forEach((p, idx) => {
+    // Only display pins belonging to the current view (state/cat match unless page-level)
+    const isPage = p.scope === 'page' || p.scope === 'header' || p.scope === 'nav';
+    if (!isPage && (p.state !== S.st || p.category !== S.cat)) return;
+    let x = null, y = null;
+    try {
+      const anchor = p.selector ? document.querySelector(p.selector) : null;
+      if (anchor) {
+        const r = anchor.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          x = r.left + r.width * (p.rx ?? 0.5);
+          y = r.top + r.height * (p.ry ?? 0.5);
+        }
+      }
+    } catch (e) {}
+    if (x == null || y == null || y < -30 || y > innerHeight + 30) return;
+    out.push(`<button type="button" class="rv-pin cat-${esc(p.tag)}" data-pin-id="${esc(p.id)}" style="left:${Math.round(x)}px;top:${Math.round(y)}px" title="#${idx + 1} (${esc(p.tag)}): ${esc(p.comment)}"><span>${idx + 1}</span></button>`);
+  });
+  layer.innerHTML = out.join('');
+};
+
+const renderReviewQueue = () => {
+  const list = $('#rvList');
+  if (!list) return;
+  const items = [];
+  if (RV.filter !== 'pin') RV.edits.forEach(e => items.push({ kind: 'copy', item: e }));
+  if (RV.filter !== 'copy') RV.pins.forEach((p, idx) => items.push({ kind: 'pin', idx: idx + 1, item: p }));
+  if (!items.length) {
+    list.innerHTML = '<p class="small" style="margin:6px 0">No review items yet. Choose <b>Suggest copy edit</b> to click any text, or <b>Drop visual pin</b> to annotate anywhere on the map or layout.</p>';
+    return;
+  }
+  list.innerHTML = items.map(({ kind, idx, item }) => {
+    if (kind === 'copy') {
+      const loc = [item.state, item.category ? (SHORT_CAT[item.category] || item.category) : '', item.org_name, item.field].filter(Boolean).join(' · ');
+      return `<div class="rv-card">
+        <div class="rv-meta"><b>✎ Copy edit</b><span>${esc(loc)}</span></div>
+        <div><del class="rv-del">${esc(item.original_text.slice(0, 120))}${item.original_text.length > 120 ? '…' : ''}</del></div>
+        <div style="margin-top:3px"><ins class="rv-ins">${esc(item.suggested_text.slice(0, 140))}${item.suggested_text.length > 140 ? '…' : ''}</ins></div>
+        ${item.rationale ? `<div class="small" style="margin-top:4px">Note: ${esc(item.rationale)}</div>` : ''}
+        <div class="rv-acts">
+          <button class="btn sm" type="button" data-rv-go="copy" data-id="${esc(item.id)}">Go to</button>
+          <button class="btn sm" type="button" data-rv-edit="copy" data-id="${esc(item.id)}">Edit</button>
+          <button class="btn sm" type="button" data-rv-del="copy" data-id="${esc(item.id)}">Delete</button>
+        </div>
+      </div>`;
+    }
+    const loc = [item.state, item.category ? (SHORT_CAT[item.category] || item.category) : '', item.org_name].filter(Boolean).join(' · ');
+    return `<div class="rv-card">
+      <div class="rv-meta"><b>📍 Pin #${idx} · ${esc(item.tag)}</b><span>${esc(loc)}</span></div>
+      <div>${esc(item.comment)}</div>
+      <div class="small" style="margin-top:3px"><code>${esc(item.selector.slice(0, 56))}</code></div>
+      <div class="rv-acts">
+        <button class="btn sm" type="button" data-rv-go="pin" data-id="${esc(item.id)}">Go to</button>
+        <button class="btn sm" type="button" data-rv-edit="pin" data-id="${esc(item.id)}">Edit</button>
+        <button class="btn sm" type="button" data-rv-del="pin" data-id="${esc(item.id)}">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+const buildReviewPayload = () => {
+  const payload = {
+    version: 'review-bundle-1',
+    generated_at: new Date().toISOString(),
+    view: { state: S.st, category: S.cat, mode: S.mode, theme: document.documentElement.dataset.theme || 'auto', viewport: `${innerWidth}x${innerHeight}` },
+    copy_edits: RV.edits.map(e => ({
+      scope: e.scope, state: e.state || null, category: e.category || null,
+      org_index: e.org_index ?? null, org_name: e.org_name || null, ein: e.ein || null,
+      field: e.field, selector: e.selector,
+      original_text: e.original_text, suggested_text: e.suggested_text, rationale: e.rationale || ''
+    })),
+    visual_pins: RV.pins.map((p, idx) => ({
+      pin_number: idx + 1, tag: p.tag, comment: p.comment,
+      scope: p.scope, state: p.state, category: p.category,
+      org_index: p.org_index ?? null, org_name: p.org_name || null,
+      selector: p.selector, viewport: p.viewport, map_mode: p.map_mode, theme: p.theme
+    }))
+  };
+  const md = [
+    `# Map Review Bundle (${payload.copy_edits.length} copy edits, ${payload.visual_pins.length} visual pins)`,
+    ''
+  ];
+  if (payload.copy_edits.length) {
+    md.push('## Copy Suggestions');
+    payload.copy_edits.forEach((e, i) => {
+      const target = [e.state, e.category, e.org_name, e.field].filter(Boolean).join(' / ');
+      md.push(`${i + 1}. **${target}**`);
+      md.push(`   - Original: \`${e.original_text.replace(/\s+/g, ' ').slice(0, 220)}\``);
+      md.push(`   - Suggested: \`${e.suggested_text.replace(/\s+/g, ' ').slice(0, 220)}\``);
+      if (e.rationale) md.push(`   - Rationale: ${e.rationale}`);
+    });
+    md.push('');
+  }
+  if (payload.visual_pins.length) {
+    md.push('## Visual Comment Pins');
+    payload.visual_pins.forEach(p => {
+      const target = [p.state, p.category, p.org_name, p.selector].filter(Boolean).join(' / ');
+      md.push(`${p.pin_number}. **[${p.tag.toUpperCase()}]** (${target}): ${p.comment}`);
+    });
+    md.push('');
+  }
+  md.push('```json', JSON.stringify(payload, null, 2), '```');
+  return { payload, markdown: md.join('\n') };
+};
+
+const downloadReviewJson = () => {
+  const { payload } = buildReviewPayload();
+  const b = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'review_edits.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+const openExportModal = async () => {
+  const { markdown } = buildReviewPayload();
+  $('#rvExportText').value = markdown;
+  $('#rvExportStatus').textContent = '';
+  $('#rvExportDlg').showModal();
+  const ok = await safeCopy(markdown);
+  $('#rvExportStatus').textContent = ok ? 'Copied full Review Bundle to clipboard! Paste it directly into chat.' : 'Clipboard blocked by sandbox — press Ctrl+A then Ctrl+C inside the box above, or click Download.';
+  if (!ok) { $('#rvExportText').focus(); $('#rvExportText').select(); }
+};
+
+const openCopyEditForEl = el => {
+  const ds = el.dataset || {};
+  const key = targetKeyForEl(el);
+  const existing = RV.edits.find(x => x.key === key);
+  const orig = existing ? existing.original_text : (el.dataset.rvOrig || el.textContent.trim());
+  RV.editingId = existing ? existing.id : null;
+  RV.pendingTarget = {
+    key, scope: ds.rvScope || 'page', state: ds.rvSt || S.st, category: ds.rvCat || S.cat,
+    org_index: ds.rvI !== undefined && ds.rvI !== '' ? +ds.rvI : null,
+    org_name: ds.rvOrg || '', ein: ds.rvEin || '',
+    field: ds.rvField || 'text', selector: cssPathFor(el), original_text: orig
+  };
+  $('#rvEditMeta').textContent = [RV.pendingTarget.state, RV.pendingTarget.category ? (SHORT_CAT[RV.pendingTarget.category] || RV.pendingTarget.category) : '', RV.pendingTarget.org_name, RV.pendingTarget.field].filter(Boolean).join(' · ');
+  $('#rvEditOrig').textContent = orig;
+  $('#rvEditNew').value = existing ? existing.suggested_text : orig;
+  $('#rvEditWhy').value = existing ? (existing.rationale || '') : '';
+  $('#rvEditDelete').style.display = existing ? 'inline-flex' : 'none';
+  $('#rvEditDlg').showModal();
+  $('#rvEditNew').focus();
+};
+
+const openPinModal = (pinObj, existingId) => {
+  RV.editingId = existingId || null;
+  RV.pendingPin = pinObj;
+  $('#rvPinMeta').textContent = [pinObj.state, pinObj.category ? (SHORT_CAT[pinObj.category] || pinObj.category) : '', pinObj.org_name, pinObj.selector].filter(Boolean).join(' · ');
+  $('#rvPinCat').value = pinObj.tag || 'design';
+  $('#rvPinNote').value = pinObj.comment || '';
+  $('#rvPinDelete').style.display = existingId ? 'inline-flex' : 'none';
+  $('#rvPinDlg').showModal();
+  $('#rvPinNote').focus();
+};
+
+const initReview = () => {
+  loadReviewState();
+  try {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('review') === '1') {
+      document.documentElement.dataset.reviewBtn = '1';
+      toggleReviewMode(true);
+    }
+  } catch (e) {}
+  syncReviewCounts();
+
+  $('#reviewToggleBtn').addEventListener('click', () => toggleReviewMode());
+  $('#rvExitBtn').addEventListener('click', () => toggleReviewMode(false));
+  $('#rvQueueBtn').addEventListener('click', () => {
+    const open = $('#rvDrawer').classList.toggle('open');
+    document.body.classList.toggle('rv-drawer-open', open);
+  });
+  $('#rvDrawerClose').addEventListener('click', () => {
+    $('#rvDrawer').classList.remove('open');
+    document.body.classList.remove('rv-drawer-open');
+  });
+  $('#rvQuickExport').addEventListener('click', openExportModal);
+  $('#rvCopyBundleBtn').addEventListener('click', openExportModal);
+  $('#rvDownloadBtn').addEventListener('click', downloadReviewJson);
+  $('#rvExportDl').addEventListener('click', downloadReviewJson);
+  $('#rvExportClose').addEventListener('click', () => $('#rvExportDlg').close());
+  $('#rvExportCopy').addEventListener('click', async () => {
+    const ok = await safeCopy($('#rvExportText').value);
+    $('#rvExportStatus').textContent = ok ? 'Copied to clipboard!' : 'Select all (Ctrl+A) and copy (Ctrl+C).';
+  });
+  $('#rvClearAllBtn').addEventListener('click', () => {
+    if (!RV.edits.length && !RV.pins.length) return;
+    RV.edits = []; RV.pins = [];
+    saveReviewState(); applyAllCopyDiffs(); renderPins();
+  });
+
+  $('#rvBar').addEventListener('click', e => {
+    const b = e.target.closest('button[data-rv-tool]'); if (!b) return;
+    setReviewTool(b.dataset.rvTool);
+  });
+  document.querySelectorAll('.rv-dfilt button[data-rv-f]').forEach(b => b.addEventListener('click', () => {
+    RV.filter = b.dataset.rvF;
+    document.querySelectorAll('.rv-dfilt button[data-rv-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.rvF === RV.filter));
+    renderReviewQueue();
+  }));
+
+  // Intercept clicks in Suggest Copy Edit or Drop Visual Pin mode
+  document.addEventListener('click', e => {
+    if (!RV.active || RV.tool === 'browse') return;
+    if (e.target.closest('#rvBar, #rvDrawer, dialog, #reviewToggleBtn, #rvPinLayer')) return;
+    if (RV.tool === 'copy') {
+      const target = e.target.closest('[data-rv-field]');
+      if (!target) return;
+      e.preventDefault(); e.stopPropagation();
+      openCopyEditForEl(target);
+    } else if (RV.tool === 'pin') {
+      e.preventDefault(); e.stopPropagation();
+      const anchor = e.target.closest('[data-org-idx], [data-s], #mapbox, #ledger, #readout, #natTable, header, nav, section') || e.target;
+      const r = anchor.getBoundingClientRect();
+      const rx = r.width > 0 ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) : 0.5;
+      const ry = r.height > 0 ? Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) : 0.5;
+      const orgCard = e.target.closest('[data-org-idx]');
+      const orgIdx = orgCard ? +orgCard.dataset.orgIdx : null;
+      const orgName = orgIdx != null ? (S.cache[S.st]?.categories?.[S.cat]?.orgs?.[orgIdx]?.name || '') : '';
+      const scope = e.target.closest('header') ? 'header' : e.target.closest('nav') ? 'nav' : 'view';
+      openPinModal({
+        id: 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        scope, state: S.st, category: S.cat, org_index: orgIdx, org_name: orgName,
+        selector: cssPathFor(anchor), rx: Math.round(rx * 1000) / 1000, ry: Math.round(ry * 1000) / 1000,
+        viewport: `${innerWidth}x${innerHeight}`, map_mode: S.mode, theme: document.documentElement.dataset.theme || 'auto',
+        tag: 'design', comment: ''
+      }, null);
+    }
+  }, true);
+
+  // Pin marker clicks
+  $('#rvPinLayer').addEventListener('click', e => {
+    const b = e.target.closest('button[data-pin-id]'); if (!b) return;
+    const pin = RV.pins.find(x => x.id === b.dataset.pinId);
+    if (pin) openPinModal(pin, pin.id);
+  });
+
+  // Copy edit save (sandbox-safe click handler + form fallback)
+  $('#rvEditCancel').addEventListener('click', () => $('#rvEditDlg').close());
+  $('#rvEditDelete').addEventListener('click', () => {
+    if (RV.editingId) RV.edits = RV.edits.filter(x => x.id !== RV.editingId);
+    $('#rvEditDlg').close(); saveReviewState(); applyAllCopyDiffs();
+  });
+  const saveCopyEdit = e => {
+    if (e) e.preventDefault();
+    const sug = $('#rvEditNew').value.trim();
+    const why = $('#rvEditWhy').value.trim();
+    if (!sug || !RV.pendingTarget) return;
+    if (RV.editingId) {
+      const ex = RV.edits.find(x => x.id === RV.editingId);
+      if (ex) { ex.suggested_text = sug; ex.rationale = why; }
+    } else {
+      RV.edits.push({ id: 'ed_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), ...RV.pendingTarget, suggested_text: sug, rationale: why });
+    }
+    $('#rvEditDlg').close();
+    saveReviewState(); applyAllCopyDiffs();
+  };
+  $('#rvEditForm').addEventListener('submit', saveCopyEdit);
+  $('#rvEditSave').addEventListener('click', saveCopyEdit);
+
+  // Visual pin save (sandbox-safe click handler + form fallback)
+  $('#rvPinCancel').addEventListener('click', () => $('#rvPinDlg').close());
+  $('#rvPinDelete').addEventListener('click', () => {
+    if (RV.editingId) RV.pins = RV.pins.filter(x => x.id !== RV.editingId);
+    $('#rvPinDlg').close(); saveReviewState(); renderPins();
+  });
+  const savePin = e => {
+    if (e) e.preventDefault();
+    const note = $('#rvPinNote').value.trim();
+    if (!note || !RV.pendingPin) return;
+    if (RV.editingId) {
+      const ex = RV.pins.find(x => x.id === RV.editingId);
+      if (ex) { ex.tag = $('#rvPinCat').value; ex.comment = note; }
+    } else {
+      RV.pins.push({ ...RV.pendingPin, tag: $('#rvPinCat').value, comment: note });
+    }
+    $('#rvPinDlg').close();
+    saveReviewState(); renderPins();
+  };
+  $('#rvPinForm').addEventListener('submit', savePin);
+  $('#rvPinSave').addEventListener('click', savePin);
+
+  // Queue item actions (Go to, Edit, Delete)
+  $('#rvList').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const id = b.dataset.id;
+    if (b.dataset.rvDel === 'copy') { RV.edits = RV.edits.filter(x => x.id !== id); saveReviewState(); applyAllCopyDiffs(); return; }
+    if (b.dataset.rvDel === 'pin') { RV.pins = RV.pins.filter(x => x.id !== id); saveReviewState(); renderPins(); return; }
+    if (b.dataset.rvEdit === 'copy') {
+      const ed = RV.edits.find(x => x.id === id); if (!ed) return;
+      RV.editingId = ed.id; RV.pendingTarget = ed;
+      $('#rvEditMeta').textContent = [ed.state, ed.category, ed.org_name, ed.field].filter(Boolean).join(' · ');
+      $('#rvEditOrig').textContent = ed.original_text;
+      $('#rvEditNew').value = ed.suggested_text;
+      $('#rvEditWhy').value = ed.rationale || '';
+      $('#rvEditDelete').style.display = 'inline-flex';
+      $('#rvEditDlg').showModal();
+      return;
+    }
+    if (b.dataset.rvEdit === 'pin') {
+      const pin = RV.pins.find(x => x.id === id); if (pin) openPinModal(pin, pin.id);
+      return;
+    }
+    if (b.dataset.rvGo) {
+      const item = b.dataset.rvGo === 'copy' ? RV.edits.find(x => x.id === id) : RV.pins.find(x => x.id === id);
+      if (!item) return;
+      if (item.state && item.category && item.scope !== 'page' && item.scope !== 'header' && item.scope !== 'nav') {
+        S.st = item.state; S.cat = item.category;
+        if (item.org_index != null) { S.open = item.org_index; if (S.open >= 3) S.showAll = true; }
+        await render();
+      }
+      try {
+        const target = item.selector ? document.querySelector(item.selector) : null;
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {}
+      renderPins();
+    }
+  });
+
+  addEventListener('scroll', renderPins, { passive: true });
+  addEventListener('resize', renderPins, { passive: true });
+};
+
+load().catch(e => { $('#ledger').innerHTML = '<p class="empty">The data could not be loaded: ' + esc(e.message) + '</p>'; });
+}
+</script>
+</body>
+</html>
