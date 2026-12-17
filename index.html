@@ -222,13 +222,21 @@ details.runners li{margin:4px 0;color:var(--mute)}
 .chip.lit-ind{border-color:#b45309;color:#b45309;background:rgba(217,119,6,.08);font-weight:600}
 .chip.lit-st{border-color:#6d28d9;color:#6d28d9;background:rgba(109,40,217,.08);font-weight:600}
 .chip.lit-fed{border-color:#175cd3;color:#175cd3;background:rgba(23,92,211,.08);font-weight:600}
+.chip.lob{border-color:#0f766e;color:#0f766e;background:rgba(15,118,110,.08);font-weight:600}
+.chip.regrant{border-color:#9a3412;color:#9a3412;background:rgba(154,52,18,.08);font-weight:600}
 :root[data-theme=dark] .chip.lit-ind{color:#fbbf24;border-color:#f59e0b;background:rgba(245,158,11,.14)}
 :root[data-theme=dark] .chip.lit-st{color:#c4b5fd;border-color:#a78bfa;background:rgba(167,139,250,.14)}
 :root[data-theme=dark] .chip.lit-fed{color:#93c5fd;border-color:#60a5fa;background:rgba(96,165,250,.14)}
+:root[data-theme=dark] .chip.lob{color:#5eead4;border-color:#2dd4bf;background:rgba(45,212,191,.14)}
+:root[data-theme=dark] .chip.regrant{color:#fdba74;border-color:#fb923c;background:rgba(251,146,60,.14)}
 .litbox{margin:10px 0 6px;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;background:var(--soft)}
 .litbox h4{margin:0 0 6px;color:var(--ink)}
 .litlist{margin:0;padding-left:0;list-style:none}
 .litlist li{margin:6px 0;font-size:13.5px;line-height:1.4}
+.sitbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;background:transparent}
+.sitbl th,.sitbl td{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:left}
+.sitbl th{font-size:11.5px;color:var(--mute)}
+.sitbl td.n{text-align:right;white-space:nowrap;font-weight:600}
 .warnbox{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--red);border-radius:6px;background:var(--sheet);font-size:14px;font-weight:500}
 .listh{font-size:16.5px;margin:18px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
 .fnd{margin:6px 0;padding-left:0;list-style:none}.fnd li{margin:8px 0}
@@ -415,7 +423,7 @@ body.rv-mode-pin #rvBar,body.rv-mode-pin #rvDrawer,body.rv-mode-pin dialog{curso
  <div class="defs" id="defs"></div>
  <div class="prose">
   <p><b>Coverage grades.</b> A: vendor-level payments for all or most agencies, all three years, reproducible. B: vendor-level payments with material gaps (a reporting threshold, excluded agencies, or fewer years). C: award or contract values rather than payments, partial vendor lists, or large gaps. D: no usable vendor-level state payment data.</p>
-  <p><b>Known gaps.</b> Many states pay Medicaid claims through systems that do not name providers. Some checkbooks omit grants, redact or truncate vendor names, cap exports or publish only two years. Illinois, Pennsylvania and South Carolina offer no complete public vendor list, so those states were searched name by name. Alaska publishes vendor-level payments only from July 2026, so its figures are FY2027 year-to-date. Hawaii's figures are legislative grant appropriations.</p>
+  <p><b>Known gaps.</b> Many states pay Medicaid claims through systems that do not name providers. Some checkbooks omit grants, redact or truncate vendor names, cap exports or publish only two years. Illinois, Pennsylvania and South Carolina offer no complete public vendor list, so those states were searched name by name. Alaska publishes vendor-level payments only from July 2026, so its figures are FY2027 year-to-date. Hawaii publishes official state procurement and grant awards (HANDS) rather than checkbook disbursements, supplemented by legislative grants-in-aid.</p>
   <p><b>Verification.</b> Each organization was matched to its IRS record by hand, its qualification confirmed from its own materials, and every link checked. Separate reviewers re-derived the figures from the source records, searched for missed organizations, and re-checked every finding's tier, amount and wording; their corrections are included. Every source link includes a Wayback Machine archive fallback, and every entry links to the record a reader needs to check it.</p>
  </div>
  <h3 style="margin-top:22px">Sources and coverage by state</h3>
@@ -646,7 +654,9 @@ const makeSummaryFromFull = d => {
           nat[c.key].push({ ab, sn: s.name, i, name: o.name, amount: +o.amount || 0, state_money: smAmt, incidents: inc, sector: o.sector || '' });
         }
         const litKw = o.litigation ? ' ' + (o.litigation.targets || []).map(t => ({ industry: 'sues industry lawsuit', state: 'sues state gov lawsuit', federal: 'sues federal gov lawsuit' }[t] || '')).join(' ') : '';
-        const kw = ((o.sector || '') + ' ' + (o.qualification?.basis || '') + litKw + ' ' + (o.examples || []).slice(0, 2).map(e => (e.text || '').slice(0, 80)).join(' ')).slice(0, 210);
+        const lobKw = o.lobbying ? ' lobbies congress lobbying' : '';
+        const siKw = o.schedule_i ? ' schedule i regrants ' + (o.schedule_i.top_recipients || []).slice(0, 3).map(r => (r.name || '').slice(0, 32)).join(' ') : '';
+        const kw = ((o.sector || '') + ' ' + (o.qualification?.basis || '') + litKw + lobKw + siKw + ' ' + (o.examples || []).slice(0, 2).map(e => (e.text || '').slice(0, 80)).join(' ')).slice(0, 240);
         idx.push({ st: ab, sn: s.name, c: c.key, i, n: o.name, e: o.ein || '', ci: o.city || '', a: +o.amount || 0, k: kw });
       });
     }
@@ -1351,7 +1361,7 @@ const hhsHTML = (o, i, rank) => {
   <button type="button" data-i="${i}" aria-expanded="${S.open === i}">
    <span class="rk">${rank || i + 1}</span><span class="on"><span ${rvAttr(o, i, 'name')}>${esc(o.name)}</span><span class="chev" aria-hidden="true">›</span></span><span class="amt">${amtHTML}</span>
    <span class="sub">${esc(o.city)}${o.sector_group ? ' · ' + esc(o.sector_group) : (o.sector ? ' · ' + esc(o.sector) : '')} · ${nInc} ${nInc === 1 ? 'incident' : 'incidents'}</span>
-   <span class="sub">${isRep ? `<span class="chip flag">Repeat pattern (${nInc} incidents)</span>` : '<span class="chip">Single incident</span>'}${o.still_funded_after ? `<span class="chip still">Still funded after ${esc(o.earliest_finding_year || '')} finding</span>` : ''}${o.small_state_payment ? '<span class="chip warn">Small non-Medicaid checkbook $ (Medicaid claims masked/terminated)</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${winChip(o)}${chips.map(chipHTML).join('')}</span>
+   <span class="sub">${isRep ? `<span class="chip flag">Repeat pattern (${nInc} incidents)</span>` : '<span class="chip">Single incident</span>'}${o.still_funded_after ? `<span class="chip still">Still funded after ${esc(o.earliest_finding_year || '')} finding</span>` : ''}${lobChip(o)}${o.small_state_payment ? '<span class="chip warn">Small non-Medicaid checkbook $ (Medicaid claims masked/terminated)</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${winChip(o)}${chips.map(chipHTML).join('')}</span>
   </button>
   <div class="detail">
    ${orgQuickLinks(o, true)}
@@ -1363,6 +1373,7 @@ const hhsHTML = (o, i, rank) => {
    ${o.window_note ? `<p class="small" style="margin:6px 0 0"><b>Years covered:</b> ${esc(o.window_note)}</p>` : ''}
    <h4>Documented findings</h4>
    <ul class="fnd">${(o.findings || []).map((f, fi) => `<li>${fChips(f).map(chipHTML).join('')}${esc(f.date || '')} · ${esc(f.source_type || '')}${f.amount ? ' · ' + full(f.amount) : ''}<br><span ${rvAttr(o, i, `findings[${fi}].summary`)}>${esc(f.summary)}</span> <a class="s" href="${url(f.url)}"${ext}>Source ↗</a>${archLink(f.url, f.archive_url)}</li>`).join('')}</ul>
+   ${lobBox(o)}
    ${f990Box(o)}
    <h4>What the organization does</h4>
    <ul>${(o.examples || []).map((e, ei) => `<li><span ${rvAttr(o, i, `examples[${ei}].text`)}>${esc(e.text)}</span> <a class="s" href="${url(e.url)}"${ext}>Source ↗</a>${archLink(e.url, e.archive_url)}</li>`).join('')}</ul>
@@ -1390,11 +1401,34 @@ const litChips = o => (o.litigation?.targets || []).map(t => {
 }).join('');
 const litBox = o => {
   const lit = o.litigation; if (!lit || !(lit.cases || []).length) return '';
-  return `<div class="litbox"><h4>Federal lawsuits filed as plaintiff (${lit.count} documented, 2019–2026)</h4>
+  return `<div class="litbox"><h4>Lawsuits filed as plaintiff (${lit.count} documented, 2019–2026)</h4>
   <ul class="litlist">${lit.cases.map(c => {
     const m = LIT_META[c.target] || { cls: '', badge: c.target };
     return `<li><span class="chip ${m.cls}" style="margin:0 6px 0 0">${esc(m.badge)}</span><b>${esc(c.case_name)}</b><br><span class="small">${esc(c.court)}${c.date_filed ? ' · filed ' + esc(c.date_filed) : ''}${c.docket_number ? ' · No. ' + esc(c.docket_number) : ''}${c.cause ? ' · ' + esc(c.cause) : ''}</span> <a class="s" href="${url(c.url)}"${ext}>CourtListener docket ↗</a></li>`;
   }).join('')}</ul></div>`;
+};
+const lobChip = o => {
+  const lb = o.lobbying; if (!lb || !lb.total_spend) return '';
+  return `<span class="chip lob">Lobbies Congress (${money(lb.total_spend)})</span>`;
+};
+const lobBox = o => {
+  const lb = o.lobbying; if (!lb || !lb.total_spend) return '';
+  const yrs = (lb.years || []).length ? `${lb.years[0]}–${lb.years[lb.years.length - 1]}` : '2019–2026';
+  const issues = (lb.top_issues || []).slice(0, 4).map(x => `<span class="chip" style="margin:3px 4px 0 0">${esc(x)}</span>`).join('');
+  return `<div class="litbox"><h4>Federal lobbying disclosures (U.S. Senate LDA, ${esc(yrs)})</h4>
+  <p style="margin:0;font-size:13.5px"><b>${full(lb.total_spend)}</b> reported federal lobbying spend across ${lb.n_filings || 1} quarterly filings${lb.recent_spend_24_26 ? ` (${money(lb.recent_spend_24_26)} in 2024–2026)` : ''}${lb.self_filer ? ' · employs in-house lobbyists' : ' · hires outside lobbying firms'}. <a class="s" href="${url(lb.url)}"${ext}>Senate LDA filings ↗</a></p>
+  ${issues ? `<div style="margin-top:4px">${issues}</div>` : ''}</div>`;
+};
+const schedIChip = o => {
+  const si = o.schedule_i; if (!si || !si.total_grants_paid) return '';
+  return `<span class="chip regrant">Re-grants ${money(si.total_grants_paid)}${si.n_recipients ? ` (${si.n_recipients.toLocaleString('en-US')} orgs)` : ''}</span>`;
+};
+const schedIBox = o => {
+  const si = o.schedule_i; if (!si || !si.total_grants_paid) return '';
+  const recs = si.top_recipients || [];
+  return `<div class="litbox"><h4>Where this pass-through sent money (IRS Form 990 Schedule I${si.tax_year ? ', TY ' + esc(si.tax_year) : ''})</h4>
+  <p style="margin:0 0 6px;font-size:13.5px">Reported <b>${full(si.total_grants_paid)}</b> in onward domestic organization grants${si.n_recipients ? ` across <b>${si.n_recipients.toLocaleString('en-US')}</b> recipient organizations` : ''} not itemized on state checkbooks. <a class="s" href="${url(si.filing_url)}"${ext}>Form 990 record ↗</a></p>
+  ${recs.length ? `<div class="scroll"><table class="sitbl"><thead><tr><th>Top downstream recipient</th><th>Loc</th><th>Purpose</th><th style="text-align:right">Grant</th></tr></thead><tbody>${recs.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="small">${esc(r.state || '')}</td><td class="small">${esc(r.purpose || '')}</td><td class="n">${money(r.amount)}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
 };
 
 const orgHTML = (o, i) => {
@@ -1403,11 +1437,11 @@ const orgHTML = (o, i) => {
   const fy = Object.entries(o.amount_by_fy || {}), mx = Math.max(1, ...fy.map(([, v]) => +v || 0));
   const ag = (o.paying_agencies || []).slice(0, 4);
   const pi = o.program_isolated;
-  const hasLit = !!(o.litigation?.targets?.length);
+  const hasBadges = !!(o.litigation?.targets?.length || o.lobbying?.total_spend || o.schedule_i?.total_grants_paid);
   return `<div class="org" data-open="${S.open === i}" data-org-idx="${i}">
   <button type="button" data-i="${i}" aria-expanded="${S.open === i}">
    <span class="rk">${i + 1}</span><span class="on"><span ${rvAttr(o, i, 'name')}>${esc(o.name)}</span><span class="chev" aria-hidden="true">›</span></span><span class="amt">${money(o.amount)}</span>
-   <span class="sub">${esc(o.city)}${ag[0] ? (o.amount_source === 'subaward' ? ' · awarded mainly by ' : ' · paid mainly by ') + esc(ag[0].agency) : ''}${o.state_rev_pct != null ? ' · ~' + pctFmt(o.state_rev_pct) + '/yr of 990 rev' : ''}${tag || o.amount_source === 'subaward' || isFill(o) || o.window_note || hasLit ? '<br>' : ''}${winChip(o)}${litChips(o)}${tag ? `<span class="chip">${esc(tag)}</span>` : ''}${o.amount_source === 'subaward' ? '<span class="chip">Sub-award records</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${ot.some(t => /overpay/i.test(t.flag || '') || (t.premium_pct || 0) > 25) ? '<span class="chip flag">Possible property overpayment</span>' : ''}</span>
+   <span class="sub">${esc(o.city)}${ag[0] ? (o.amount_source === 'subaward' ? ' · awarded mainly by ' : ' · paid mainly by ') + esc(ag[0].agency) : ''}${o.state_rev_pct != null ? ' · ~' + pctFmt(o.state_rev_pct) + '/yr of 990 rev' : ''}${tag || o.amount_source === 'subaward' || isFill(o) || o.window_note || hasBadges ? '<br>' : ''}${winChip(o)}${litChips(o)}${lobChip(o)}${schedIChip(o)}${tag ? `<span class="chip">${esc(tag)}</span>` : ''}${o.amount_source === 'subaward' ? '<span class="chip">Sub-award records</span>' : ''}${isFill(o) ? `<span class="chip">${fillTag(o)}</span>` : ''}${ot.some(t => /overpay/i.test(t.flag || '') || (t.premium_pct || 0) > 25) ? '<span class="chip flag">Possible property overpayment</span>' : ''}</span>
    ${fy.length ? `<span class="fytrend" aria-label="Payments by fiscal year">${fy.map(([k, v]) => `<span class="fycol"><span class="fybar"><i style="width:${Math.max(4, Math.round((+v || 0) / mx * 100))}%"></i></span>${esc(k.replace('FY','\''))} ${money(v)}</span>`).join('')}</span>` : ''}
   </button>
   <div class="detail">
@@ -1415,7 +1449,9 @@ const orgHTML = (o, i) => {
    <div class="flagbox"><span class="flbl">Why it's flagged in this field</span><span ${rvAttr(o, i, 'qualification.evidence')}>${esc(o.qualification?.basis)}. ${esc(o.qualification?.evidence)}</span> <a class="s" href="${url(o.qualification?.url)}"${ext}>Source ↗</a>${archLink(o.qualification?.url, o.qualification?.archive_url)}</div>
    <h4>Documented programs &amp; activities</h4>
    <ul>${(o.examples || []).map((e, ei) => `<li><span ${rvAttr(o, i, `examples[${ei}].text`)}>${esc(e.text)}</span> <a class="s" href="${url(e.url)}"${ext}>Source ↗</a>${archLink(e.url, e.archive_url)}</li>`).join('')}</ul>
+   ${schedIBox(o)}
    ${litBox(o)}
+   ${lobBox(o)}
    <h4>State funding breakdown</h4>
    ${o.window_note ? `<p class="small" style="margin:0 0 4px"><b>Years covered:</b> ${esc(o.window_note)}</p>` : ''}
    ${pi ? `<div class="splitbox"><div><b>${full(o.amount)}</b><span>Organization-wide counted state total</span></div><div><b>${full(pi.amount)}</b><span>${esc(pi.label)} (not added)</span></div></div>` : ''}
