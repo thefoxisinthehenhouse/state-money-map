@@ -341,7 +341,7 @@ body.rv-mode-pin #rvBar,body.rv-mode-pin #rvDrawer,body.rv-mode-pin dialog{curso
  </div>
 </div></div>
 
-<header class="band"><div class="wrap">
+<header class="band" id="heroHeader"><div class="wrap">
  <div class="toprow">
   <h1 id="title" data-rv-scope="page" data-rv-field="title">Which nonprofits get the most state money, and which recipients have fraud or audit findings</h1>
  </div>
@@ -427,7 +427,7 @@ body.rv-mode-pin #rvBar,body.rv-mode-pin #rvDrawer,body.rv-mode-pin dialog{curso
  <div class="defs" id="defs"></div>
  <div class="prose">
   <p><b>Coverage grades.</b> A: vendor-level payments for all or most agencies, all three years, reproducible. B: vendor-level payments with material gaps (a reporting threshold, excluded agencies, or fewer years). C: award or contract values rather than payments, partial vendor lists, or large gaps. D: no usable vendor-level state payment data.</p>
-  <p><b>Known gaps.</b> Many states pay Medicaid claims through systems that do not name providers. Some checkbooks omit grants, redact or truncate vendor names, cap exports or publish only two years. Illinois, Pennsylvania and South Carolina offer no complete public vendor list, so those states were searched name by name. Alaska publishes vendor-level payments only from July 2026, so its figures are FY2027 year-to-date. Hawaii publishes official state procurement and grant awards (HANDS) rather than checkbook disbursements, supplemented by legislative grants-in-aid.</p>
+  <p><b>Known gaps.</b> Many states pay Medicaid claims through systems that do not name providers. Some checkbooks omit grants, redact or truncate vendor names, cap exports or publish only two years. Illinois and Pennsylvania offer no complete public vendor list, so those states were searched name by name. South Carolina's SCEIS Vendor Payments dashboard provides statewide FY2025–FY2026 disbursements plus per-vendor FY2024 trends; Alaska uses OMB's statewide FY2023–FY2025 vendor-level grant expenditure dashboard supplemented by Checkbook Alaska FY2027 YTD; Kentucky, Maine, and D.C. supplement checkbooks with legislative contract/MOA filings (LRC GCRC, AdvantageME VSS, D.C. Council LIMS) and Federal Audit Clearinghouse (FAC) Single Audit state-pass-through schedules. Wisconsin, Oklahoma, and Hawaii remain Grade C because Wisconsin excludes grants by statute, Oklahoma redacts private payees in monthly expenditure exports, and Hawaii publishes procurement/grant award ceilings (HANDS) rather than actual cash disbursements.</p>
   <p><b>Verification.</b> Each organization was matched to its IRS record by hand, its qualification confirmed from its own materials, and every link checked. Separate reviewers re-derived the figures from the source records, searched for missed organizations, and re-checked every finding's tier, amount and wording; their corrections are included. Every source link includes a Wayback Machine archive fallback, and every entry links to the record a reader needs to check it.</p>
  </div>
  <h3 style="margin-top:22px">Sources and coverage by state</h3>
@@ -1165,6 +1165,7 @@ const render = async () => {
     const active = (b.dataset.siteTab === 'appendix' && appOn) || (b.dataset.siteTab === 'method' && methOn) || (b.dataset.siteTab === 'map' && mapOn);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
+  $('#heroHeader').style.display = mapOn ? '' : 'none';
   $('nav.bar').style.display = mapOn ? '' : 'none';
   $('#mapSection').style.display = mapOn ? '' : 'none';
   $('#natSection').style.display = mapOn ? '' : 'none';
