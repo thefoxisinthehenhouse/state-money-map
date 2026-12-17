@@ -247,7 +247,8 @@ table{width:100%;border-collapse:collapse;background:var(--sheet);border-radius:
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:13px}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.method{background:var(--sheet)}
+.method{background:var(--sheet);display:none}
+.method.open{display:block}
 .prose{max-width:74ch}
 .prose p,.prose li{margin:0 0 10px}
 .defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin:18px 0}
@@ -407,8 +408,11 @@ body.rv-mode-pin #rvBar,body.rv-mode-pin #rvDrawer,body.rv-mode-pin dialog{curso
  <div class="scroll"><table class="stack" id="natTable"><thead><tr><th>#</th><th>Organization</th><th>State</th><th>Total</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section class="band method" id="method" aria-label="Method"><div class="wrap">
- <h2>How this was built</h2>
+<section class="band method" id="method" aria-label="Methodology and Data"><div class="wrap">
+ <div class="natbar" style="margin-bottom:8px">
+  <h2>How this was built</h2>
+  <button type="button" class="btn sm" id="backFromMethodBtn">← Back to Map &amp; State Ledgers</button>
+ </div>
  <div class="prose" style="margin-top:14px">
   <p data-rv-scope="method" data-rv-field="money_counted"><b>Money counted.</b> Payments made by each state government's own agencies to an organization, from the state's official checkbook, transparency portal or comptroller payment data, for the three most recent completed state fiscal years each state has published (FY2024–FY2026 for most; each state's years are listed below; where a state's years differ, its page and each affected entry say so). Checkbooks do not separate state from federal pass-through dollars, so a payment counts whatever its original fund source. Where a state publishes per-school amounts for its voucher, scholarship or education-savings-account program, those payments to qualifying schools are added as a separately labelled component. Federal awards paid directly to an organization, local-government payments and private gifts are not counted.</p>
   <p data-rv-scope="method" data-rv-field="subawards"><b>A second source: federal funds the state awarded.</b> Much state money to local groups is federal grant money that a state agency awards onward (refugee programs, security grants for houses of worship and nonprofits, homeless and HIV programs, school meals, victim services, clean-energy and environmental-justice grants). Checkbooks often omit these grants or record them under other names. State agencies report them to USAspending.gov as sub-awards, so those records were searched for every state, for every organization in the seven funding fields. Only sub-awards whose prime recipient is the state's own government count, dated within the state's FY2024–FY2026. Some states re-file the same award several times or report running year-to-date totals as new rows; those duplicate and re-filed rows were removed, and negative correction rows were netted, so each award counts once. Where a state's refugee program is run by a nonprofit rather than a state agency, that nonprofit's grants to other groups are not state money and are not counted. Security grants for houses of worship and nonprofits pay for the recipient's own security improvements and count as funding for it. The District of Columbia's government administers these security grants for the whole Washington region, so those awards are counted for DC, the government that awarded them, even when the recipient is in Maryland or Virginia. Each organization is counted once: the larger of its checkbook total or its state-reported sub-award total is used, and the two are never added, because the same grant often appears in both. Sub-award figures are amounts awarded, not confirmed payments, and only awards of $30,000 or more must be reported. Entries using them are tagged, and every sub-award row behind them is in the downloadable sub-award file.</p>
@@ -583,7 +587,7 @@ const full = n => '$' + Math.round(+n||0).toLocaleString('en-US');
 const fmtEin = e => { const d = String(e || '').replace(/\D/g, ''); return d.length === 9 ? d.slice(0, 2) + '-' + d.slice(2) : String(e || ''); };
 
 const SHORT_CAT = {
-  hhs: 'Fraud & audits', appendix: 'National chains appendix', lawfare: 'Taxpayer-funded lawfare',
+  hhs: 'Fraud & audits', appendix: 'National chains appendix', method: 'Methodology & Data', lawfare: 'Taxpayer-funded lawfare',
   muslim: 'Muslim', lgbtq: 'LGBTQ+', homeless: 'Homelessness',
   immig: 'Immigration', dei: 'DEI & equity', abortion: 'Abortion', climate: 'Climate',
   justice: 'Justice & bail', harmred: 'Harm reduction', fiscalspon: 'Dark-money pass-throughs'
@@ -596,6 +600,7 @@ const S = { cat: 'hhs', lastMapCat: 'hhs', st: 'MD', open: -1, appOpen: -1, sect
 let CATS = [];
 const isH = () => S.cat === 'hhs';
 const isApp = () => S.cat === 'appendix';
+const isMeth = () => S.cat === 'method';
 
 const safeCopy = async txt => {
   try {
@@ -731,9 +736,10 @@ const initTheme = () => {
 const fromHash = () => {
   const h = location.hash.slice(1).toLowerCase(); if (!h) return;
   if (h === 'appendix' || h.startsWith('appendix-')) { S.cat = 'appendix'; return; }
+  if (h === 'method' || h.startsWith('method-')) { S.cat = 'method'; return; }
   const parts = h.split('-');
   if (parts[0] && S.SUM.states[parts[0].toUpperCase()]) S.st = parts[0].toUpperCase();
-  if (parts[1] && (parts[1] === 'appendix' || CATS.some(c => c.key === parts[1]))) S.cat = parts[1];
+  if (parts[1] && (parts[1] === 'appendix' || parts[1] === 'method' || CATS.some(c => c.key === parts[1]))) S.cat = parts[1];
   if (parts[2] !== undefined && /^\d+$/.test(parts[2])) {
     S.open = +parts[2];
     if (S.open >= 3) S.showAll = true;
@@ -742,7 +748,7 @@ const fromHash = () => {
   }
 };
 const toHash = () => {
-  const h = isApp() ? '#appendix' : ('#' + S.st.toLowerCase() + '-' + S.cat + (S.open >= 0 ? '-' + S.open : ''));
+  const h = isApp() ? '#appendix' : isMeth() ? '#method' : ('#' + S.st.toLowerCase() + '-' + S.cat + (S.open >= 0 ? '-' + S.open : ''));
   try { history.replaceState(null, '', h); } catch (e) {}
 };
 
@@ -838,13 +844,14 @@ const build = () => {
     const b = e.target.closest('button[data-site-tab]'); if (!b) return;
     const t = b.dataset.siteTab;
     if (t === 'appendix') {
-      if (!isApp()) S.lastMapCat = S.cat;
+      if (!isApp() && !isMeth()) S.lastMapCat = S.cat;
       S.cat = 'appendix'; S.appOpen = -1; render(); scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (t === 'map') {
-      if (isApp()) S.cat = S.lastMapCat || 'hhs';
-      render(); scrollTo({ top: 0, behavior: 'smooth' });
     } else if (t === 'method') {
-      $('#method')?.scrollIntoView({ behavior: 'smooth' });
+      if (!isApp() && !isMeth()) S.lastMapCat = S.cat;
+      S.cat = 'method'; render(); scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (t === 'map') {
+      if (isApp() || isMeth()) S.cat = S.lastMapCat || 'hhs';
+      render(); scrollTo({ top: 0, behavior: 'smooth' });
     }
   });
   $('#seg').innerHTML = `
@@ -865,6 +872,7 @@ const build = () => {
   });
 
   $('#backToFraudBtn').addEventListener('click', () => { S.cat = 'hhs'; S.open = -1; render(); });
+  $('#backFromMethodBtn').addEventListener('click', () => { S.cat = S.lastMapCat || 'hhs'; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#jumpAppendixBtn').addEventListener('click', () => { S.cat = 'appendix'; S.appOpen = -1; render(); scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#appList').addEventListener('click', e => {
     const b = e.target.closest('.appcard>button'); if (!b) return;
@@ -1028,6 +1036,7 @@ const build = () => {
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.key === '/') { e.preventDefault(); sinp.focus(); return; }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (isApp() || isMeth()) return;
       const idx = S.order.indexOf(S.st);
       if (idx >= 0) {
         S.st = S.order[(idx + (e.key === 'ArrowRight' ? 1 : -1) + S.order.length) % S.order.length];
@@ -1149,17 +1158,26 @@ const renderAppendix = () => {
 const render = async () => {
   document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.cat));
   const appOn = isApp();
-  if (!appOn) S.lastMapCat = S.cat;
+  const methOn = isMeth();
+  const mapOn = !appOn && !methOn;
+  if (mapOn) S.lastMapCat = S.cat;
   document.querySelectorAll('#siteTabs button[data-site-tab]').forEach(b => {
-    const active = (b.dataset.siteTab === 'appendix' && appOn) || (b.dataset.siteTab === 'map' && !appOn);
+    const active = (b.dataset.siteTab === 'appendix' && appOn) || (b.dataset.siteTab === 'method' && methOn) || (b.dataset.siteTab === 'map' && mapOn);
     if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  $('nav.bar').style.display = appOn ? 'none' : '';
-  $('#mapSection').style.display = appOn ? 'none' : '';
-  $('#natSection').style.display = appOn ? 'none' : '';
+  $('nav.bar').style.display = mapOn ? '' : 'none';
+  $('#mapSection').style.display = mapOn ? '' : 'none';
+  $('#natSection').style.display = mapOn ? '' : 'none';
   $('#appendixView').classList.toggle('open', appOn);
+  $('#method').classList.toggle('open', methOn);
   if (appOn) {
     renderAppendix();
+    toHash();
+    applyAllCopyDiffs();
+    renderPins();
+    return;
+  }
+  if (methOn) {
     toHash();
     applyAllCopyDiffs();
     renderPins();
@@ -1446,7 +1464,7 @@ const orgHTML = (o, i) => {
   </button>
   <div class="detail">
    ${orgQuickLinks(o, false)}
-   <div class="flagbox"><span class="flbl">Why it's flagged in this field</span><span ${rvAttr(o, i, 'qualification.evidence')}>${esc(o.qualification?.basis)}. ${esc(o.qualification?.evidence)}</span> <a class="s" href="${url(o.qualification?.url)}"${ext}>Source ↗</a>${archLink(o.qualification?.url, o.qualification?.archive_url)}</div>
+   <div class="flagbox"><span class="flbl">Why it's flagged in this field</span><span ${rvAttr(o, i, 'qualification.evidence')}>${esc(o.qualification?.evidence)}</span> <a class="s" href="${url(o.qualification?.url)}"${ext}>Source ↗</a>${archLink(o.qualification?.url, o.qualification?.archive_url)}${o.qualification?.basis ? `<div class="small" style="margin-top:6px;opacity:.85"><b>Basis:</b> ${esc(o.qualification.basis)}</div>` : ''}</div>
    <h4>Documented programs &amp; activities</h4>
    <ul>${(o.examples || []).map((e, ei) => `<li><span ${rvAttr(o, i, `examples[${ei}].text`)}>${esc(e.text)}</span> <a class="s" href="${url(e.url)}"${ext}>Source ↗</a>${archLink(e.url, e.archive_url)}</li>`).join('')}</ul>
    ${schedIBox(o)}
